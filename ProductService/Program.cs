@@ -1,4 +1,6 @@
 
+using SharedLib;
+
 namespace ProductService
 {
     public class Program
@@ -13,6 +15,9 @@ namespace ProductService
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
+
+            var list = new List<ArticleNumber>();
+            //CheckArticleNumber(list);
 
             var app = builder.Build();
 
@@ -31,6 +36,33 @@ namespace ProductService
             app.MapControllers();
 
             app.Run();
+        }
+
+        private static void CheckArticleNumber(List<ArticleNumber> list)
+        {
+            for (int i = 0; i < 1000; i++)
+            {
+                var article = ArticleNumber.Create("test");
+                list.Add(article);
+            }
+
+            // Hitta dubbletter baserat på Value
+            var duplicates = list
+                .GroupBy(a => a.Value)
+                .Where(g => g.Count() > 1)
+                .Select(g => new { ArticleNumber = g.Key, Count = g.Count() })
+                .ToList();
+
+            if (duplicates.Any())
+            {
+                Console.WriteLine("Dubbletter hittade:");
+                foreach (var d in duplicates)
+                    Console.WriteLine($"{d.ArticleNumber} förekommer {d.Count} gånger");
+            }
+            else
+            {
+                Console.WriteLine("Inga dubbletter hittades");
+            }
         }
     }
 }
