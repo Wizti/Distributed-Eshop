@@ -8,6 +8,20 @@ namespace APIGateway
             var builder = WebApplication.CreateBuilder(args);
 
             // Add services to the container.
+            builder.Services.AddReverseProxy()
+                .LoadFromConfig(builder.Configuration.GetSection("ReverseProxy"));
+
+            builder.Services.AddCors(options =>
+            {
+                options.AddPolicy("AllowBlazorClient", policy =>
+                {
+                    policy.WithOrigins("https://localhost:7246")
+                          .AllowAnyHeader()
+                          .AllowAnyMethod();
+                });
+            });
+
+            /* https://localhost:7246 */
 
             builder.Services.AddControllers();
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
@@ -24,10 +38,10 @@ namespace APIGateway
             }
 
             app.UseHttpsRedirection();
-
+            app.UseCors("AllowBlazorClient");
             app.UseAuthorization();
 
-
+            app.MapReverseProxy();
             app.MapControllers();
 
             app.Run();
