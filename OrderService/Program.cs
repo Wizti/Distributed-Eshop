@@ -1,4 +1,6 @@
 
+using SharedLib;
+
 namespace OrderService
 {
     public class Program
@@ -22,7 +24,7 @@ namespace OrderService
                 app.UseSwagger();
                 app.UseSwaggerUI();
             }
-
+            
             app.UseHttpsRedirection();
 
             app.UseAuthorization();
