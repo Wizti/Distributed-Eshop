@@ -1,4 +1,7 @@
 
+using ProductService.Data;
+using ProductService.Services;
+using ProductService.Services.HttpClients;
 using SharedLib;
 
 namespace ProductService
@@ -12,12 +15,20 @@ namespace ProductService
             // Add services to the container.
 
             builder.Services.AddControllers();
-            // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
 
-            
-            //CheckArticleNumber();
+            // DAL
+            builder.Services.AddDbContext<ProductDbContext>();
+            builder.Services.AddScoped<IProductRepository, ProductRepository>();
+            builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
+
+            // Domain services
+            builder.Services.AddScoped<IProductAppService, ProductAppService>();
+            builder.Services.AddHttpClient<ProductApiClient>(client =>
+            {
+                client.BaseAddress = new Uri("https://localhost:7000/");
+            });
 
             var app = builder.Build();
 
@@ -36,43 +47,6 @@ namespace ProductService
             app.MapControllers();
 
             app.Run();
-        }
-
-        private static void CheckArticleNumber()
-        {
-            var list = new List<ArticleNumber>();
-            var listOrder = new List<OrderNumber>();
-
-            for (int i = 0; i < 100000; i++)
-            {
-                var article = ArticleNumber.CreateNew("tes");
-                list.Add(article);
-                Console.WriteLine(article);
-            }
-            /*for (int i = 0; i < 100000; i++)
-            {
-                var order = OrderNumber.Create();
-                listOrder.Add(order);
-                Console.WriteLine(order);                
-            }*/
-
-            // Hitta dubbletter baserat på Value
-            var duplicates = list
-                .GroupBy(a => a.Value)
-                .Where(g => g.Count() > 1)
-                .Select(g => new { ArticleNumber = g.Key, Count = g.Count() })
-                .ToList();
-
-            if (duplicates.Any())
-            {
-                Console.WriteLine("Dubbletter hittade:");
-                foreach (var d in duplicates)
-                    Console.WriteLine($"{d.ArticleNumber} förekommer {d.Count} gånger");
-            }
-            else
-            {
-                Console.WriteLine("Inga dubbletter hittades");
-            }
         }
     }
 }
