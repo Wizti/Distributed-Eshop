@@ -18,15 +18,14 @@ namespace SharedLib
 
         public static ArticleNumber Create(string prefix)
         {
-            var rnd = new Random();
-            var date = DateTime.Now.ToString("yyyyMMdd");
+            var rnd = new Random();            
+            var time = DateTime.Now.ToString("HHmmssfff");
             var number = Guid.NewGuid().ToString("N")[..6].ToUpper();
-
-            string value = $"{prefix}-{date}-{number}";
+            string value = $"{prefix}-{time}-{number}";
 
             return new ArticleNumber(value);
         }
 
-        private ArticleNumber () {}
+        private ArticleNumber () : this(string.Empty) {}
     }
 }

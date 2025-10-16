@@ -17,7 +17,7 @@ namespace ProductService
             builder.Services.AddSwaggerGen();
 
             var list = new List<ArticleNumber>();
-            //CheckArticleNumber(list);
+            CheckArticleNumber(list);
 
             var app = builder.Build();
 
@@ -40,10 +40,11 @@ namespace ProductService
 
         private static void CheckArticleNumber(List<ArticleNumber> list)
         {
-            for (int i = 0; i < 1000; i++)
+            for (int i = 0; i < 100000; i++)
             {
                 var article = ArticleNumber.Create("test");
                 list.Add(article);
+                Console.WriteLine(article);                
             }
 
             // Hitta dubbletter baserat på Value
