@@ -1,6 +1,12 @@
-﻿namespace StockService.Data
+﻿using SharedLib;
+using StockService.Models.DomainModels;
+
+namespace StockService.Data
 {
-    public class IStockRepository
+    public interface IStockRepository
     {
+        Task<Stock?> FindByArticleNumberAsync(ArticleNumber articleNumber);
+        Task<List<Stock>> ListAvailableStockAsync();
+        Task SaveAsync(Stock stock);
     }
 }

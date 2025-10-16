@@ -1,5 +1,7 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using StockService.Models.DomainModels;
+using StockService.Models.Dtos;
 using StockService.Services;
 
 namespace StockService.Controllers
@@ -13,6 +15,41 @@ namespace StockService.Controllers
         public StockController(IStockAppService stockService)
         {
             _stockService = stockService;
+        }
+
+        // GET: api/Stock
+        [HttpGet]
+        public async Task<ActionResult<List<StockListDto>>> GetAll()
+        {
+            return Ok("Stock Service is running.");
+        }
+
+        // GET: api/Stock/{id}
+        [HttpGet("{articleNumber}")]
+        public async Task<ActionResult<StockDto>> GetByArticleNumber(string articleNumber)
+        {
+            return Ok("Stock Service is running.");
+        }
+
+        // PATCH: api/Stock/{id}/increase
+        [HttpPatch("{articleNumber}/increase")]
+        public async Task<IActionResult> Increase(string articleNumber, [FromBody] ChangeStockDto dto)
+        {
+            return Ok("Stock Service is running.");
+        }
+
+        // PATCH: api/Stock/{id}/decrease
+        [HttpPatch("{articleNumber}/decrease")]
+        public async Task<IActionResult> Decrease(string articleNumber, [FromBody] ChangeStockDto dto)
+        {
+            return Ok("Stock Service is running.");
+        }
+
+        // POST: api/Stock
+        [HttpPost]
+        public async Task<IActionResult> Create([FromBody] CreateStockDto dto)
+        {
+            return Ok("Stock Service is running.");
         }
     }
 }

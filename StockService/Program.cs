@@ -1,4 +1,5 @@
 
+using Microsoft.EntityFrameworkCore;
 using StockService.Data;
 using StockService.Services;
 using StockService.Services.HttpClients;
@@ -19,7 +20,7 @@ namespace StockService
             builder.Services.AddSwaggerGen();
 
             // DAL
-            builder.Services.AddDbContext<StockDbContext>();
+            builder.Services.AddDbContext<StockDbContext>(options => options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
             builder.Services.AddScoped<IStockRepository, StockRepository>();
 
             // Domain Services
