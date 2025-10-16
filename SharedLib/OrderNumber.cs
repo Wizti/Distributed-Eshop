@@ -16,7 +16,7 @@ namespace SharedLib
             Value = value;
         }
 
-        public static OrderNumber Create()
+        public static OrderNumber CreateNew()
         {          
             var prefix = "ORD";  
             var number = Guid.NewGuid().ToString();
@@ -25,16 +25,16 @@ namespace SharedLib
             return new OrderNumber(value);
         }
 
-        public static OrderNumber From(string value)
+        public static OrderNumber FromExisting(string existingValue)
         {
-            var GuidString = Guid.TryParse(value.Substring(4), out _);
+            var GuidString = Guid.TryParse(existingValue.Substring(4), out _);
 
             if (!GuidString)
             {
-                throw new ArgumentException("Value is not a valid OrderNumber", nameof(value));
+                throw new ArgumentException("Value is not a valid OrderNumber", nameof(existingValue));
             }
 
-            return new OrderNumber(value);
+            return new OrderNumber(existingValue);
         }
     }
 }

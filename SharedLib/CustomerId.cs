@@ -14,22 +14,22 @@ namespace SharedLib
         {
             Value = value;
         }
-        public static CustomerId Create()
+        public static CustomerId CreateNew()
         {
             var id = Guid.NewGuid().ToString();
 
             return new CustomerId(id);
         }
 
-        public static CustomerId From(string id)
+        public static CustomerId FromExisting(string existingId)
         {
-            var isGuid = Guid.TryParse(id, out var guid);
+            var isGuid = Guid.TryParse(existingId, out var guid);
             if (!isGuid)
             {
-                throw new ArgumentException("Id is not a valid GUID", nameof(id));
+                throw new ArgumentException("Id is not a valid GUID", nameof(existingId));
             }
             
-            return new CustomerId(id);
+            return new CustomerId(existingId);
         }
 
         private CustomerId() : this(string.Empty) { }

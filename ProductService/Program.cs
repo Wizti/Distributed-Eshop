@@ -17,7 +17,7 @@ namespace ProductService
             builder.Services.AddSwaggerGen();
 
             
-            CheckArticleNumber();
+            //CheckArticleNumber();
 
             var app = builder.Build();
 
@@ -43,21 +43,21 @@ namespace ProductService
             var list = new List<ArticleNumber>();
             var listOrder = new List<OrderNumber>();
 
-            /*for (int i = 0; i < 100000; i++)
-            {
-                var article = ArticleNumber.Create("test");
-                list.Add(article);
-                Console.WriteLine(article);                
-            }*/
             for (int i = 0; i < 100000; i++)
+            {
+                var article = ArticleNumber.CreateNew("tes");
+                list.Add(article);
+                Console.WriteLine(article);
+            }
+            /*for (int i = 0; i < 100000; i++)
             {
                 var order = OrderNumber.Create();
                 listOrder.Add(order);
                 Console.WriteLine(order);                
-            }
+            }*/
 
             // Hitta dubbletter baserat på Value
-            var duplicates = listOrder
+            var duplicates = list
                 .GroupBy(a => a.Value)
                 .Where(g => g.Count() > 1)
                 .Select(g => new { ArticleNumber = g.Key, Count = g.Count() })
