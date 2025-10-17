@@ -15,29 +15,31 @@ namespace StockService.Services
             _repository = repository;
         }
 
-        public Task CreateStockAsync(string articleNumber, int initialQuantity)
+        public async Task CreateStockAsync(string articleNumber, int initialQuantity)
         {
             throw new NotImplementedException();
         }
 
-        public Task DecreaseStockAsync(string articleNumber, int amount)
+        public async Task DecreaseStockAsync(string articleNumber, int amount)
         {
             throw new NotImplementedException();
         }
 
-        public Task<StockDto?> FindByArticleNumberAsync(string articleNumber)
+        public async Task<StockDto?> FindByArticleNumberAsync(string articleNumber)
         {
             throw new NotImplementedException();
         }
 
-        public Task IncreaseStockAsync(string articleNumber, int amount)
+        public async Task IncreaseStockAsync(string articleNumber, int amount)
         {
             throw new NotImplementedException();
         }
 
-        public Task<List<StockListDto>> ListAvailableStockAsync()
+        public async Task<StockListDto> ListAvailableStockAsync()
         {
-            throw new NotImplementedException();
+            var availableStocks = await _repository.ListAvailableStockAsync();
+
+            return StockListDto.FromDomain(availableStocks);
         }
     }
 }

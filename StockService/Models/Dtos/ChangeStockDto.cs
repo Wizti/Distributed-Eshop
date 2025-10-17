@@ -3,25 +3,20 @@ using StockService.Models.DomainModels;
 
 namespace StockService.Models.Dtos
 {
-    public class ChangeStockDto : IDto<Stock, ChangeStockDto>
+    public class ChangeStockDto : IDto<Quantity, ChangeStockDto>
     {
-        public string ArtNumber { get; set; } = "";
         public int Amount { get; set; }
-        public static ChangeStockDto FromDomain(Stock domain)
+        public static ChangeStockDto FromDomain(Quantity domain)
         {
             return new ChangeStockDto
             {
-                ArtNumber = domain.ArticleNumber.Value,
-                Amount = domain.Quantity.Value
+                Amount = domain.Value
             };
         }
 
-        public Stock ToDomain()
+        public Quantity ToDomain()
         {
-            return new Stock(
-                ArticleNumber.FromExisting(ArtNumber),
-                Quantity.Create(Amount)
-                );
+            return Quantity.Create(Amount);
         }
     }
 }

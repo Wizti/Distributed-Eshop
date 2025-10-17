@@ -1,8 +1,10 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using SharedLib;
 using StockService.Models.DomainModels;
 using StockService.Models.Dtos;
 using StockService.Services;
+using System.Net;
 
 namespace StockService.Controllers
 {
@@ -21,7 +23,9 @@ namespace StockService.Controllers
         [HttpGet]
         public async Task<ActionResult<List<StockListDto>>> GetAll()
         {
-            return Ok("Stock Service is running.");
+            var response = await _stockService.ListAvailableStockAsync();
+
+            return Ok(response);
         }
 
         // GET: api/Stock/{id}

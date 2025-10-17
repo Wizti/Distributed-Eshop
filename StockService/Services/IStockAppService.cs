@@ -6,7 +6,7 @@ namespace StockService.Services
 {
     public interface IStockAppService
     {
-        Task<List<StockListDto>> ListAvailableStockAsync();
+        Task<StockListDto> ListAvailableStockAsync();
         Task<StockDto?> FindByArticleNumberAsync(string articleNumber);
 
         Task IncreaseStockAsync(string articleNumber, int amount);
