@@ -1,7 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using ProductService.Data.Mappings;
 using ProductService.Models.DomainModels;
-using ProductService.Models.EntityModels;
 using SharedLib;
 
 namespace ProductService.Data
