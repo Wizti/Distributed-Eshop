@@ -30,7 +30,7 @@ namespace StockService
             }*/           
 
             // Domain Services
-            builder.Services.AddHttpClient<StockApiClient>(client =>
+            builder.Services.AddHttpClient<IStockApiClient, StockApiClient>(client =>
             {
                 client.BaseAddress = new Uri("https://localhost:7000");
             });

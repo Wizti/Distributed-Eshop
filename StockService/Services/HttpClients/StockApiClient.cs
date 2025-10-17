@@ -1,6 +1,6 @@
 ﻿namespace StockService.Services.HttpClients
 {
-    public class StockApiClient
+    public class StockApiClient : IStockApiClient
     {
         private readonly HttpClient _httpClient;
 
