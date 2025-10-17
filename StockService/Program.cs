@@ -22,12 +22,7 @@ namespace StockService
 
             // DAL
             builder.Services.AddDbContext<StockDbContext>(options => options.UseSqlServer(builder.Configuration.GetConnectionString("Default")));
-            builder.Services.AddScoped<IStockRepository, StockRepository>();            
-
-            /*for (int i = 0; i < 10; i++)
-            {                
-                Console.WriteLine(new Stock(ArticleNumber.CreateNew("ABC"), Quantity.Create(i)).ArticleNumber);
-            }*/           
+            builder.Services.AddScoped<IStockRepository, StockRepository>();                     
 
             // Domain Services
             builder.Services.AddHttpClient<IStockApiClient, StockApiClient>(client =>
