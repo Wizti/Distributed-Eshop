@@ -18,7 +18,9 @@ namespace StockService.Services
 
         public async Task CreateStockAsync(CreateStockDto dto)
         {
-            throw new NotImplementedException();
+            var stock = dto.ToDomain();
+
+            await _repository.SaveAsync(stock);
         }
 
         public async Task<bool> DecreaseStockAsync(string articleNumber, ChangeStockDto dto)

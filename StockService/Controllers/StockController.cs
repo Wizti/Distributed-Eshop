@@ -51,9 +51,9 @@ namespace StockService.Controllers
 
                 return Ok(response);
             }
-            catch (ArgumentException)
+            catch (ArgumentException e)
             {
-                return BadRequest("Invalid article format");
+                return BadRequest(e.Message);
             }
             catch (Exception)
             {
@@ -76,9 +76,9 @@ namespace StockService.Controllers
 
                 return NoContent();
             }
-            catch (ArgumentException)
+            catch (ArgumentException e)
             {
-                return BadRequest("Invalid article format");
+                return BadRequest(e.Message);
             }
             catch(FormatException e)
             {
@@ -105,9 +105,9 @@ namespace StockService.Controllers
 
                 return NoContent();
             }
-            catch (ArgumentException)
+            catch (ArgumentException e)
             {
-                return BadRequest("Invalid article format");
+                return BadRequest(e.Message);
             }
             catch (FormatException e)
             {
@@ -121,9 +121,26 @@ namespace StockService.Controllers
 
         // POST: api/Stock
         [HttpPost]
-        public async Task<IActionResult> Create([FromBody] CreateStockDto dto)
+        public async Task<ActionResult> Create([FromBody] CreateStockDto dto)
         {
-            return Ok("Stock Service is running.");
+            try
+            {
+                await _stockService.CreateStockAsync(dto);
+
+                return Created();
+            }
+            catch (ArgumentException e)
+            {
+                return BadRequest(e.Message);
+            }
+            catch (FormatException e)
+            {
+                return BadRequest(e.Message);
+            }
+            catch (Exception)
+            {
+                throw;
+            }
         }
     }
 }
