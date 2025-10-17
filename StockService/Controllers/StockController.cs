@@ -127,7 +127,7 @@ namespace StockService.Controllers
             {
                 await _stockService.CreateStockAsync(dto);
 
-                return Created();
+                return CreatedAtAction(nameof(GetByArticleNumber), new { articleNumber = dto.ArtNumber }, dto);
             }
             catch (ArgumentException e)
             {
