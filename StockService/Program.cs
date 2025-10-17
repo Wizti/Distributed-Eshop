@@ -1,5 +1,6 @@
 
 using Microsoft.EntityFrameworkCore;
+using SharedLib;
 using StockService.Data;
 using StockService.Services;
 using StockService.Services.HttpClients;
@@ -21,12 +22,17 @@ namespace StockService
 
             // DAL
             builder.Services.AddDbContext<StockDbContext>(options => options.UseSqlServer(builder.Configuration.GetConnectionString("Default")));
-            builder.Services.AddScoped<IStockRepository, StockRepository>();
+            builder.Services.AddScoped<IStockRepository, StockRepository>();            
+
+            /*for (int i = 0; i < 10; i++)
+            {                
+                Console.WriteLine(new Stock(ArticleNumber.CreateNew("ABC"), Quantity.Create(i)).ArticleNumber);
+            }*/           
 
             // Domain Services
             builder.Services.AddHttpClient<StockApiClient>(client =>
             {
-                client.BaseAddress = new Uri("https://localhost:7000");             
+                client.BaseAddress = new Uri("https://localhost:7000");
             });
             builder.Services.AddScoped<IStockAppService, StockAppService>();
 
