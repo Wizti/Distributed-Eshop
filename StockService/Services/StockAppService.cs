@@ -1,0 +1,74 @@
+﻿using SharedLib;
+using StockService.Data;
+using StockService.Models.Dtos;
+using StockService.Services.HttpClients;
+
+namespace StockService.Services
+{
+    public class StockAppService : IStockAppService
+    {
+        private readonly IStockApiClient _client;
+        private readonly IStockRepository _repository;
+
+        public StockAppService(IStockApiClient client, IStockRepository repository)
+        {
+            _client = client;
+            _repository = repository;
+        }
+
+        public async Task CreateStockAsync(CreateStockDto dto)
+        {
+            var stock = dto.ToDomain();
+
+            await _repository.SaveAsync(stock);
+        }
+
+        public async Task<bool> DecreaseStockAsync(string articleNumber, ChangeStockDto dto)
+        {
+            var validArticleNumber = ArticleNumber.FromExisting(articleNumber);
+
+            var stock = await _repository.FindByArticleNumberAsync(validArticleNumber);
+
+            if (stock == null) return false;
+
+            var amount = dto.ToDomain();
+            var newStock = stock.Decrease(amount);
+
+            await _repository.SaveAsync(newStock);
+
+            return true;
+        }
+
+        public async Task<StockDto?> FindByArticleNumberAsync(string articleNumber)
+        {
+            var validArticleNumber = ArticleNumber.FromExisting(articleNumber);
+
+            var stock = await _repository.FindByArticleNumberAsync(validArticleNumber);
+
+            return stock is null ? null : StockDto.FromDomain(stock);
+        }
+
+        public async Task<bool> IncreaseStockAsync(string articleNumber, ChangeStockDto dto)
+        {
+            var validArticleNumber = ArticleNumber.FromExisting(articleNumber);
+
+            var stock = await _repository.FindByArticleNumberAsync(validArticleNumber);
+
+            if (stock == null) return false;
+
+            var amount = dto.ToDomain();
+            var newStock = stock.Increase(amount);
+
+            await _repository.SaveAsync(newStock);
+
+            return true;
+        }
+
+        public async Task<StockListDto> ListAvailableStockAsync()
+        {
+            var availableStocks = await _repository.ListAvailableStockAsync();
+
+            return StockListDto.FromDomain(availableStocks);
+        }
+    }
+}
