@@ -13,8 +13,7 @@ namespace SharedLib
         {
             if(value < 0)
             {
-                // Add return ?
-                throw new ArgumentException("Value cannot be negative", nameof(value));
+                throw new FormatException("Value cannot be negative");
             }
             return new Quantity { Value = value };
         }

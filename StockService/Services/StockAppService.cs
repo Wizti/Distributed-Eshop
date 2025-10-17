@@ -1,4 +1,5 @@
-﻿using StockService.Data;
+﻿using SharedLib;
+using StockService.Data;
 using StockService.Models.Dtos;
 using StockService.Services.HttpClients;
 
@@ -15,24 +16,50 @@ namespace StockService.Services
             _repository = repository;
         }
 
-        public async Task CreateStockAsync(string articleNumber, int initialQuantity)
+        public async Task CreateStockAsync(CreateStockDto dto)
         {
             throw new NotImplementedException();
         }
 
-        public async Task DecreaseStockAsync(string articleNumber, int amount)
+        public async Task<bool> DecreaseStockAsync(string articleNumber, ChangeStockDto dto)
         {
-            throw new NotImplementedException();
+            var validArticleNumber = ArticleNumber.FromExisting(articleNumber);
+
+            var stock = await _repository.FindByArticleNumberAsync(validArticleNumber);
+
+            if (stock == null) return false;
+
+            var amount = dto.ToDomain();
+            var newStock = stock.Decrease(amount);
+
+            await _repository.SaveAsync(newStock);
+
+            return true;
         }
 
         public async Task<StockDto?> FindByArticleNumberAsync(string articleNumber)
         {
-            throw new NotImplementedException();
+            var validArticleNumber = ArticleNumber.FromExisting(articleNumber);
+
+            var stock = await _repository.FindByArticleNumberAsync(validArticleNumber);
+
+            return stock is null ? null : StockDto.FromDomain(stock);
         }
 
-        public async Task IncreaseStockAsync(string articleNumber, int amount)
+        public async Task<bool> IncreaseStockAsync(string articleNumber, ChangeStockDto dto)
         {
-            throw new NotImplementedException();
+            var validArticleNumber = ArticleNumber.FromExisting(articleNumber);
+
+            var stock = await _repository.FindByArticleNumberAsync(validArticleNumber);
+
+            if (stock == null) return false;
+
+            var amount = dto.ToDomain();
+            var newStock = stock.Increase(amount);
+
+            await _repository.SaveAsync(newStock);
+
+            return true;
         }
 
         public async Task<StockListDto> ListAvailableStockAsync()

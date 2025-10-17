@@ -23,30 +23,100 @@ namespace StockService.Controllers
         [HttpGet]
         public async Task<ActionResult<List<StockListDto>>> GetAll()
         {
-            var response = await _stockService.ListAvailableStockAsync();
+            try
+            {
+                var response = await _stockService.ListAvailableStockAsync();
 
-            return Ok(response);
+                return Ok(response);
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+
         }
 
         // GET: api/Stock/{id}
         [HttpGet("{articleNumber}")]
         public async Task<ActionResult<StockDto>> GetByArticleNumber(string articleNumber)
         {
-            return Ok("Stock Service is running.");
+            try
+            {
+                var response = await _stockService.FindByArticleNumberAsync(articleNumber);
+
+                if (response == null)
+                {
+                    return NotFound("Article not found");
+                }
+
+                return Ok(response);
+            }
+            catch (ArgumentException)
+            {
+                return BadRequest("Invalid article format");
+            }
+            catch (Exception)
+            {
+                throw;
+            }
         }
 
         // PATCH: api/Stock/{id}/increase
         [HttpPatch("{articleNumber}/increase")]
         public async Task<IActionResult> Increase(string articleNumber, [FromBody] ChangeStockDto dto)
         {
-            return Ok("Stock Service is running.");
+            try
+            {
+                var result = await _stockService.IncreaseStockAsync(articleNumber, dto);
+
+                if (result == false)
+                {
+                    return NotFound("Article not found");
+                }
+
+                return NoContent();
+            }
+            catch (ArgumentException)
+            {
+                return BadRequest("Invalid article format");
+            }
+            catch(FormatException e)
+            {
+                return BadRequest(e.Message);
+            }
+            catch (Exception)
+            {
+                throw; 
+            }
         }
 
         // PATCH: api/Stock/{id}/decrease
         [HttpPatch("{articleNumber}/decrease")]
         public async Task<IActionResult> Decrease(string articleNumber, [FromBody] ChangeStockDto dto)
         {
-            return Ok("Stock Service is running.");
+            try
+            {
+                var result = await _stockService.DecreaseStockAsync(articleNumber, dto);
+
+                if (result == false)
+                {
+                    return NotFound("Article not found");
+                }
+
+                return NoContent();
+            }
+            catch (ArgumentException)
+            {
+                return BadRequest("Invalid article format");
+            }
+            catch (FormatException e)
+            {
+                return BadRequest(e.Message);
+            }
+            catch (Exception)
+            {
+                throw;
+            }
         }
 
         // POST: api/Stock
