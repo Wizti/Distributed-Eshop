@@ -8,6 +8,6 @@ namespace SharedLib
 {
     public class NotificationDto
     {
-        public string Message { get; set; }
+        public string Message { get; set; } = "";
     }
 }

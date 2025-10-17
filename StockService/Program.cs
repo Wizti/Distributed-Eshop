@@ -20,7 +20,7 @@ namespace StockService
             builder.Services.AddSwaggerGen();
 
             // DAL
-            builder.Services.AddDbContext<StockDbContext>(options => options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+            builder.Services.AddDbContext<StockDbContext>(options => options.UseSqlServer(builder.Configuration.GetConnectionString("Default")));
             builder.Services.AddScoped<IStockRepository, StockRepository>();
 
             // Domain Services
