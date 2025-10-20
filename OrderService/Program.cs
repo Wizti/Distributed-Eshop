@@ -1,4 +1,8 @@
 
+using Microsoft.EntityFrameworkCore;
+using OrderService.Data;
+using OrderService.Services;
+using OrderService.Services.HttpClients;
 using SharedLib;
 
 namespace OrderService
@@ -15,6 +19,17 @@ namespace OrderService
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
+
+            // DAL
+            builder.Services.AddDbContext<OrderDbContext>(options => options.UseSqlServer(builder.Configuration.GetConnectionString("Default")));
+            builder.Services.AddScoped<IOrderRepository, OrderRepository>();
+
+            // Domain Services
+            builder.Services.AddHttpClient<IOrderApiClient, OrderApiClient>(client =>
+            {
+                client.BaseAddress = new Uri("https://localhost:7000");
+            });
+            builder.Services.AddScoped<IOrderAppService, OrderAppService>();
 
             var app = builder.Build();
 
