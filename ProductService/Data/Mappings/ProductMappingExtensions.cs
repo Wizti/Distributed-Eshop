@@ -14,7 +14,8 @@ namespace ProductService.Data.Mappings
             ArticleNumber = ArticleNumber.FromExisting(entity.ArticleNumber),
             Name = entity.Name,
             Description = entity.Description,
-            Price = Money.Create(entity.Price)
+            Price = Money.Create(entity.Price),
+            CategoryPrefix = CategoryPrefix.Create(entity.CategoryPrefix)
         };
 
         public static ProductEntity ToEntity(this Product domain) => new ProductEntity
@@ -41,7 +42,7 @@ namespace ProductService.Data.Mappings
             Name = dto.Name,
             Description = dto.Description,
             Price = Money.Create(dto.Price),
-            CategoryPrefix = dto.CategoryPrefix
+            CategoryPrefix = CategoryPrefix.Create(dto.CategoryPrefix)
         };
 
         // UpdateProductDto -> Domain
@@ -58,7 +59,8 @@ namespace ProductService.Data.Mappings
             ArticleNumber = domain.ArticleNumber.Value,
             Name = domain.Name,
             Description = domain.Description,
-            Price = domain.Price.Value
+            Price = domain.Price.Value,
+            CategoryName = domain.CategoryPrefix.Value
         };
     }
 }

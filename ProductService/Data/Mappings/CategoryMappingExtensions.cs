@@ -45,8 +45,7 @@ namespace ProductService.Data.Mappings
         // UpdateCategoryDto -> Category
         public static void MapOnto(this UpdateCategoryDto dto, Category existingCategory)
         {
-            existingCategory.Name = dto.Name;
-            existingCategory.Prefix = CategoryPrefix.Create(dto.Prefix);
+            existingCategory.ChangeName(dto.Name);
         }
     }
 }

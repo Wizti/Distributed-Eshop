@@ -1,8 +1,10 @@
 
+using Microsoft.EntityFrameworkCore;
 using ProductService.Data;
 using ProductService.Services;
 using ProductService.Services.HttpClients;
 using SharedLib;
+using System;
 
 namespace ProductService
 {
@@ -19,7 +21,7 @@ namespace ProductService
             builder.Services.AddSwaggerGen();
 
             // DAL
-            builder.Services.AddDbContext<ProductDbContext>();
+            builder.Services.AddDbContext<ProductDbContext>(options => options.UseSqlServer(builder.Configuration.GetConnectionString("Default")));
             builder.Services.AddScoped<IProductRepository, ProductRepository>();
             builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
 
@@ -31,6 +33,13 @@ namespace ProductService
             });
 
             var app = builder.Build();
+
+
+            using (var scope = app.Services.CreateScope())
+            {
+                var context = scope.ServiceProvider.GetRequiredService<ProductDbContext>();
+                SeedData.GetSeedData(context);
+            }
 
             // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())

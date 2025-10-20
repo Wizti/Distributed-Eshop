@@ -31,8 +31,9 @@ namespace ProductService.Data
 
         public async Task<string?> GetCategoryNameByPrefixAsync(CategoryPrefix categoryPrefix)
         {
+            var prefix = categoryPrefix.Value;
             var name = await _ctx.Categories
-                .Where(c => c.Prefix == categoryPrefix.Value)
+                .Where(c => c.Prefix == prefix)
                 .Select(c => c.Name)
                 .FirstOrDefaultAsync();
             return name;
@@ -40,7 +41,7 @@ namespace ProductService.Data
 
         public async Task SaveAsync(Category model)
         {
-            var existingEntity = await _ctx.Categories.FirstOrDefaultAsync(c => c.Prefix == model.Prefix);
+            var existingEntity = await _ctx.Categories.FirstOrDefaultAsync(c => c.Prefix == model.Prefix.Value);
             if (existingEntity == null)
             {
                 var newEntity = model.ToEntity();

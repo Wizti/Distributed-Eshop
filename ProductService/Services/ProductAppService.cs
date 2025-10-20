@@ -18,10 +18,18 @@ namespace ProductService.Services
             _categoryRepository = categoryRepository;
         }
 
-        public async Task CreateProductAsync(CreateProductDto dto)
+        public async Task<ProductDto> CreateProductAsync(CreateProductDto dto)
         {
+            var category = await _categoryRepository.GetByCategoryPrefixAsync(CategoryPrefix.Create(dto.CategoryPrefix));
+            if (category == null)
+                throw new NotFoundException($"Category with category prefix {dto.CategoryPrefix} does not exist.");
+
             var product = dto.ToDomain();
             await _productRepository.SaveAsync(product);
+
+            var productDto = product.ToDto();
+            productDto.CategoryName = category.Name;
+            return productDto;
         }
 
         public async Task<List<ProductDto>> GetAllProductsAsync()
@@ -54,28 +62,36 @@ namespace ProductService.Services
             await _productRepository.SaveAsync(product);
         }
 
-
-
-        public async Task<CategoryDto?> GetCategoryByPrefix(CategoryPrefix prefix)
+        public async Task<List<CategoryDto>> GetAllCategoriesAsync()
         {
-            var category = await _categoryRepository.GetByCategoryPrefixAsync(prefix);
+            var categories = await _categoryRepository.GetAllCategoriesAsync();
+            var categoriesDto = categories.Select(c => c.ToDto()).ToList();
+            return categoriesDto;
+        }
+
+        public async Task<CategoryDto?> GetCategoryByPrefix(string prefix)
+        {
+            var category = await _categoryRepository.GetByCategoryPrefixAsync(CategoryPrefix.Create(prefix));
             if (category == null)
                 throw new NotFoundException($"Category with category prefix {prefix} does not exist.");
             var categoryDto = category.ToDto();
             return categoryDto;
         }
 
-        public async Task CreateCategoryAsync(CreateCategoryDto dto)
+        public async Task<CategoryDto> CreateCategoryAsync(CreateCategoryDto dto)
         {
             var prefix = CategoryPrefix.Create(dto.Prefix);
             if (await CategoryPrefixExists(prefix))
-                throw new DuplicateCategoryException($"A category with prefix {dto.Prefix} already exists.");
+                throw new DuplicateCategoryException($"Category with category prefix {dto.Prefix} already exists.");
 
             var category = dto.ToDomain();
             await _categoryRepository.SaveAsync(category);
+
+            var categoryDto = category.ToDto();
+            return categoryDto;
         }
 
-        public async Task UpdateProductAsync(string prefix, UpdateCategoryDto dto)
+        public async Task UpdateCategoryAsync(string prefix, UpdateCategoryDto dto)
         {
             var category = await _categoryRepository.GetByCategoryPrefixAsync(CategoryPrefix.Create(prefix));
             if (category == null)

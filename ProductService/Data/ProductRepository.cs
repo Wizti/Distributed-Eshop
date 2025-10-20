@@ -16,7 +16,8 @@ namespace ProductService.Data
 
         public async Task<Product?> GetByArticleNumberAsync(ArticleNumber articleNumber)
         {
-            var entity = await _ctx.Products.FirstOrDefaultAsync(p => p.ArticleNumber == articleNumber.Value);
+            var entity = await _ctx.Products
+                .FirstOrDefaultAsync(p => p.ArticleNumber == articleNumber.Value);
             if (entity == null) return null;
             var model = entity.ToDomain();
             return model;
@@ -24,7 +25,8 @@ namespace ProductService.Data
 
         public async Task<List<Product>> GetAllProductsAsync()
         {
-            var entities = await _ctx.Products.ToListAsync();
+            var entities = await _ctx.Products
+                .ToListAsync();
             var models = entities.Select(e => e.ToDomain()).ToList();
             return models;
         }

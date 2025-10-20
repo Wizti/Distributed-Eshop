@@ -1,5 +1,7 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using ProductService.Exceptions;
+using ProductService.Models.DTOs;
 using ProductService.Services;
 
 namespace ProductService.Controllers
@@ -8,6 +10,91 @@ namespace ProductService.Controllers
     [ApiController]
     public class ProductController : ControllerBase
     {
+        private readonly IProductAppService _productAppService;
 
+        public ProductController(IProductAppService productAppService)
+        {
+            _productAppService = productAppService;
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetProducts()
+        {
+            try
+            {
+                var productsDto = await _productAppService.GetAllProductsAsync();
+                return Ok(productsDto);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, $"An unexpected error has occurred: {ex.Message}.");
+            }
+        }
+
+        [HttpGet("{articleNumber}")]
+        public async Task<IActionResult> GetProductByArticleNumber(string articleNumber)
+        {
+            try
+            {
+                var productDto = await _productAppService.GetProductByArticleNumberAsync(articleNumber);
+                return Ok(productDto);
+            }
+            catch (NotFoundException ex)
+            {
+                return NotFound(ex.Message);
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(ex.Message);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, $"An unexpected error has occurred: {ex.Message}.");
+            }
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> CreateProduct([FromBody] CreateProductDto dto)
+        {
+            try
+            {
+                var productDto = await _productAppService.CreateProductAsync(dto);
+                return CreatedAtAction(nameof(GetProductByArticleNumber), new { articleNumber = productDto.ArticleNumber }, productDto);
+            }
+            catch (NotFoundException ex)
+            {
+                return NotFound(ex.Message);
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(ex.Message);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, $"An unexpected error has occurred: {ex.Message}.");
+            }
+        }
+
+        [HttpPut("{articleNumber}")]
+        public async Task<IActionResult> UpdateProduct(string articleNumber,[FromBody] UpdateProductDto dto)
+        {
+            try
+            {
+                await _productAppService.UpdateProductAsync(articleNumber, dto);
+                return NoContent();
+            }
+            catch (NotFoundException ex)
+            {
+                return NotFound(ex.Message);
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(ex.Message);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, $"An unexpected error has occurred: {ex.Message}.");
+            }
+        }
     }
 }
