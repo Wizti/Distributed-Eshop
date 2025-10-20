@@ -18,7 +18,7 @@ namespace SharedLib
         public static CategoryPrefix Create(string value)
         {
             var upperValue = value.ToUpper();
-            var pattern = @"^[A-Z0-9]{3}$";
+            var pattern = @"^[A-Z]{3}$";
             bool isValid = Regex.IsMatch(upperValue, pattern);
             if (!isValid) throw new ArgumentException("Category prefix must be 3 characters.");
 

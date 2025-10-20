@@ -27,9 +27,9 @@ namespace ProductService
 
             // Domain services
             builder.Services.AddScoped<IProductAppService, ProductAppService>();
-            builder.Services.AddHttpClient<ProductApiClient>(client =>
+            builder.Services.AddHttpClient<IProductApiClient, ProductApiClient>(client =>
             {
-                client.BaseAddress = new Uri("https://localhost:7000/");
+                client.BaseAddress = new Uri("http://localhost:7000/");
             });
 
             var app = builder.Build();

@@ -15,7 +15,8 @@ namespace APIGateway
             {
                 options.AddPolicy("AllowBlazorClient", policy =>
                 {
-                    policy.WithOrigins("https://localhost:7246")
+                    policy.AllowAnyOrigin()
+                          //.WithOrigins("https://localhost:7246")
                           .AllowAnyHeader()
                           .AllowAnyMethod();
                 });
