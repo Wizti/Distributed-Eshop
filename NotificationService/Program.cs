@@ -1,4 +1,7 @@
 
+using NotificationService.Services;
+using NotificationService.Services.HttpClient;
+
 namespace NotificationService
 {
     public class Program
@@ -13,6 +16,12 @@ namespace NotificationService
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
+
+            builder.Services.AddScoped<INotificationAppService, NotificationAppService>();
+            builder.Services.AddHttpClient<INotificationApiClient, NotificationApiClient>(client =>
+            {
+                client.BaseAddress = new Uri("http://localhost:7000/");
+            });
 
             var app = builder.Build();
 
