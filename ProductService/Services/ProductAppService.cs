@@ -3,6 +3,7 @@ using ProductService.Data.Mappings;
 using ProductService.Exceptions;
 using ProductService.Models.DomainModels;
 using ProductService.Models.DTOs;
+using ProductService.Services.HttpClients;
 using SharedLib;
 
 namespace ProductService.Services
@@ -11,11 +12,13 @@ namespace ProductService.Services
     {
         private readonly IProductRepository _productRepository;
         private readonly ICategoryRepository _categoryRepository;
+        private readonly IProductApiClient _client;
 
-        public ProductAppService(IProductRepository productRepository, ICategoryRepository categoryRepository)
+        public ProductAppService(IProductRepository productRepository, ICategoryRepository categoryRepository, IProductApiClient client)
         {
             _productRepository = productRepository;
             _categoryRepository = categoryRepository;
+            _client = client;
         }
 
         public async Task<ProductDto> CreateProductAsync(CreateProductDto dto)
@@ -29,6 +32,19 @@ namespace ProductService.Services
 
             var productDto = product.ToDto();
             productDto.CategoryName = category.Name;
+
+            var stockDto = new StockDto
+            {
+                ArtNumber = productDto.ArticleNumber,
+                Amount = dto.Amount
+            };
+
+            var response = await _client.CreateStockForNewProduct(stockDto);
+            if (!response)
+            {
+                //await _productRepository.RemoveProductByArticleNumber(product);
+                throw new ExternalServiceUnavailableException("StockService");
+            }
             return productDto;
         }
 

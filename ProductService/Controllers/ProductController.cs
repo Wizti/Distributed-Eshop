@@ -69,6 +69,10 @@ namespace ProductService.Controllers
             {
                 return BadRequest(ex.Message);
             }
+            catch (ExternalServiceUnavailableException ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
+            }
             catch (Exception ex)
             {
                 return StatusCode(StatusCodes.Status500InternalServerError, $"An unexpected error has occurred: {ex.Message}.");

@@ -46,5 +46,15 @@ namespace ProductService.Data
             }
             await _ctx.SaveChangesAsync();
         }
+
+        public async Task RemoveProductByArticleNumber(Product domain)
+        {
+            if (domain != null)
+            {
+                var entity = domain.ToEntity();
+                _ctx.Products.Remove(entity);
+                await _ctx.SaveChangesAsync();
+            }
+        }
     }
 }

@@ -27,7 +27,7 @@ namespace SharedLib
         public static ArticleNumber FromExisting(string existingValue)
         {
             var pattern = @"^[A-Z]{3}-\d{9}-[A-Z0-9]{6}$";
-            bool isValid = Regex.IsMatch(existingValue, pattern);
+            bool isValid = Regex.IsMatch(existingValue.ToUpper(), pattern);
 
             if (!isValid)
             {

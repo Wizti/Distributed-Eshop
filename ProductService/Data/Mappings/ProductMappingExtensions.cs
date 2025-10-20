@@ -23,7 +23,9 @@ namespace ProductService.Data.Mappings
             ArticleNumber = domain.ArticleNumber.Value,
             Name = domain.Name,
             Description = domain.Description,
-            Price = domain.Price.Value
+            Price = domain.Price.Value,
+            CategoryPrefix = domain.CategoryPrefix.Value
+            
         };
 
         public static void MapOnto(this Product domain, ProductEntity entity)

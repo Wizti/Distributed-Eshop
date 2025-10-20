@@ -9,5 +9,6 @@ namespace ProductService.Data
         Task<Product?> GetByArticleNumberAsync(ArticleNumber articleNumber);
         Task<List<Product>> GetAllProductsAsync();
         Task SaveAsync(Product product);
+        Task RemoveProductByArticleNumber(Product product);
     }
 }
