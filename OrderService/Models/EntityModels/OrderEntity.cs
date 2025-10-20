@@ -14,5 +14,7 @@ namespace OrderService.Models.EntityModels
         public DateTimeOffset CreatedAt { get; set; }
         public DateTimeOffset CompletedAt { get; set; }
         public List<OrderRowEntity> OrderRows { get; set; } = new();
+
+        public OrderEntity() { }
     }
 }
