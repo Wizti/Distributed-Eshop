@@ -1,14 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace SharedLib
+﻿namespace SharedLib
 {
     public record Money
     {
-        public decimal Value { get; init; }
+        public decimal Value { get; }
 
         public static Money Create(decimal value)
         {
@@ -17,9 +11,13 @@ namespace SharedLib
                 // Add return ?
                 throw new ArgumentException("Value cannot be negative", nameof(value));
             }
-            return new Money { Value = value };
+            return new Money(value);
         }
 
+        private Money(decimal value)
+        {
+            Value = value;
+        }
         private Money() { }
     }
 }
