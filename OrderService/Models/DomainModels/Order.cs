@@ -77,5 +77,15 @@ namespace OrderService.Models.DomainModels
             StockStatus = newStatus;
             UpdatedAt = DateTimeOffset.UtcNow;
         }
+
+        public decimal CalculateTotalPrice()
+        {
+            decimal sum = 0;
+            foreach (var or in OrderRows)
+            {
+                sum += or.Price.Value * or.Quantity.Value;
+            }
+            return sum;
+        }
     }
 }
