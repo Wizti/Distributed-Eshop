@@ -1,6 +1,7 @@
 
+using NotificationService.Hubs;
 using NotificationService.Services;
-using NotificationService.Services.HttpClient;
+using NotificationService.Services.HttpClients;
 
 namespace NotificationService
 {
@@ -23,6 +24,8 @@ namespace NotificationService
                 client.BaseAddress = new Uri("http://localhost:7000/");
             });
 
+            builder.Services.AddSignalR();
+
             var app = builder.Build();
 
             // Configure the HTTP request pipeline.
@@ -38,6 +41,7 @@ namespace NotificationService
 
 
             app.MapControllers();
+            app.MapHub<NotificationHub>("hub/notifications");
 
             app.Run();
         }
