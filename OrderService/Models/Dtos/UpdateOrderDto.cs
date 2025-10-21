@@ -12,7 +12,7 @@ namespace OrderService.Models.Dtos
         {
             throw new NotImplementedException();
         }
-    }
-    {
+    
+    
     }
 }
