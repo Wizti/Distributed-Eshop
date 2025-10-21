@@ -8,11 +8,15 @@ namespace OrderService.Models.DomainModels
         public Money Price { get; set; }
         public ArticleNumber ArticleNumber { get; set; }
 
-        public OrderRow(ArticleNumber articleNumber, Money price, Quantity quantity)
+        private OrderRow(ArticleNumber articleNumber, Money price, Quantity quantity)
         {
             Quantity = quantity;
             Price = price;
             ArticleNumber = articleNumber;
+        }
+        public static OrderRow Create(ArticleNumber articleNumber, Money price, Quantity quantity)
+        {
+            return new OrderRow(articleNumber, price, quantity);
         }
 
         public OrderRow UpdateQuantity(Quantity newQuantity)
