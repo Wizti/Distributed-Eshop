@@ -35,9 +35,28 @@ namespace OrderService.Data
             return orders.Select(MapToDomain).ToList();
         }
 
-        public Task SaveOrder(Order order)
+        public async Task SaveOrder(Order order)
         {
-            throw new NotImplementedException();
+            var entity = MapToEntity(order);
+            var existingEntity = await _cxt.Orders.Include(r => r.OrderRows).FirstOrDefaultAsync(o => o.OrderNumber == order.OrderNumber.Value);
+
+            if (existingEntity == null)
+            {
+                _cxt.Orders.Add(entity);
+                
+            }
+            else
+            {
+                existingEntity.OrderStatus = entity.OrderStatus;
+                existingEntity.StockStatus = entity.StockStatus;
+                existingEntity.UpdatedAt = entity.UpdatedAt;
+                // Update OrderRows
+                _cxt.OrderRows.RemoveRange(existingEntity.OrderRows);
+                existingEntity.OrderRows = entity.OrderRows;
+                _cxt.Orders.Update(existingEntity);
+                
+            }
+            await _cxt.SaveChangesAsync();
         }
 
         private static Order MapToDomain(OrderEntity entity)
