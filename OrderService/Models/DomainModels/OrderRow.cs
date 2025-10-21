@@ -2,18 +2,8 @@
 
 namespace OrderService.Models.DomainModels
 {
-    public record OrderRow
+    public record OrderRow(ArticleNumber ArticleNumber, Money Price, Quantity Quantity)
     {
-        public Quantity Quantity { get; set; }
-        public Money Price { get; set; }
-        public ArticleNumber ArticleNumber { get; set; }
-
-        private OrderRow(ArticleNumber articleNumber, Money price, Quantity quantity)
-        {
-            Quantity = quantity;
-            Price = price;
-            ArticleNumber = articleNumber;
-        }
         public static OrderRow Create(ArticleNumber articleNumber, Money price, Quantity quantity)
         {
             return new OrderRow(articleNumber, price, quantity);

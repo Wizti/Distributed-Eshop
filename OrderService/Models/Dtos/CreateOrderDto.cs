@@ -2,16 +2,9 @@
 
 namespace OrderService.Models.Dtos
 {
-    public class CreateOrderDto : IDto<Order, CreateOrderDto>
+    public class CreateOrderDto
     {
-        public static CreateOrderDto FromDomain(Order domain)
-        {
-            throw new NotImplementedException();
-        }
-
-        public Order ToDomain()
-        {
-            throw new NotImplementedException();
-        }
+        public string CustomerId { get; set; } = "";
+        public List<CreateOrderRowDto> OrderRows { get; set; } = new();
     }
 }
