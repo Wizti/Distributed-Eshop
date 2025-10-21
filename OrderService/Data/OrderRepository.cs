@@ -1,5 +1,7 @@
-﻿using OrderService.Models.DomainModels;
+﻿using Microsoft.EntityFrameworkCore;
+using OrderService.Models.DomainModels;
 using OrderService.Models.EntityModels;
+using OrderService.Records;
 using SharedLib;
 
 namespace OrderService.Data
@@ -12,19 +14,25 @@ namespace OrderService.Data
         {
             _cxt = cxt;
         }
-        public Task<Order?> FindOrderByOrderNumber(OrderNumber orderNumber)
+        public async Task<Order?> FindOrderByOrderNumber(OrderNumber orderNumber)
         {
-            throw new NotImplementedException();
+            var order = await _cxt.Orders.Include(r => r.OrderRows).FirstOrDefaultAsync(o => o.OrderNumber == orderNumber.Value);
+
+            return order is not null ? MapToDomain(order) : null;
         }
 
-        public Task<List<Order>> GetAllOrders()
+        public async Task<List<Order>> GetAllOrders()
         {
-            throw new NotImplementedException();
+            var orders = await _cxt.Orders.Include(r => r.OrderRows).ToListAsync();
+
+            return orders.Select(MapToDomain).ToList();
         }
 
-        public Task<List<Order>> GetOrdersByCustomerId(CustomerId customerId)
+        public async Task<List<Order>> GetOrdersByCustomerId(CustomerId customerId)
         {
-            throw new NotImplementedException();
+            var orders = await _cxt.Orders.Where(c => c.CustomerId == customerId.Value).Include(o => o.OrderRows).ToListAsync();
+
+            return orders.Select(MapToDomain).ToList();
         }
 
         public Task SaveOrder(Order order)
@@ -33,13 +41,36 @@ namespace OrderService.Data
         }
 
         private static Order MapToDomain(OrderEntity entity)
-            => new Order
-            {
+            => Order.FromExisting(
+                OrderNumber.FromExisting(entity.OrderNumber),
+                CustomerId.FromExisting(entity.CustomerId),
+                OrderStatusOptions.FromString(entity.OrderStatus),
+                StockStatusOptions.FromString(entity.StockStatus),
+                entity.CreatedAt,
+                entity.UpdatedAt,
+                entity.OrderRows.Select(r => OrderRow.Create(
+                    ArticleNumber.FromExisting(r.ArticleNumber),
+                    Money.Create(r.Price),
+                    Quantity.Create(r.Quantity)
+                    )).ToList()
+                );
 
-            };
+
         private static OrderEntity MapToEntity(Order domainOrder)
+        => new OrderEntity
         {
-            throw new NotImplementedException();
-        }
+            OrderNumber = domainOrder.OrderNumber.Value,
+            CustomerId = domainOrder.CustomerId.Value,
+            OrderStatus = domainOrder.OrderStatus.Value,
+            StockStatus = domainOrder.StockStatus.Value,
+            CreatedAt = domainOrder.CreatedAt,
+            UpdatedAt =  domainOrder.UpdatedAt,
+            OrderRows = domainOrder.OrderRows.Select(r => new OrderRowEntity
+            {
+                ArticleNumber = r.ArticleNumber.Value,
+                Price = r.Price.Value,
+                Quantity = r.Quantity.Value
+            }).ToList()
+        };
     }
 }
