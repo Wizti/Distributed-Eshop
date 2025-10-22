@@ -11,6 +11,7 @@ namespace StockService.Services
         Task<StockListDto> FindFromArticleNumberListAsync(ProductListDto dto);
         Task<bool> IncreaseStockAsync(string articleNumber, ChangeStockDto dto);
         Task<bool> DecreaseStockAsync(string articleNumber, ChangeStockDto dto);
+        Task DecreaseStockFromOrderAsync(StockListDto dto);
         Task CreateStockAsync(CreateStockDto dto);
     }
 }

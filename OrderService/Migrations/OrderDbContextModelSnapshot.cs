@@ -72,9 +72,6 @@ namespace OrderService.Migrations
                     b.Property<int>("OrderEntityId")
                         .HasColumnType("int");
 
-                    b.Property<int>("OrderId")
-                        .HasColumnType("int");
-
                     b.Property<decimal>("Price")
                         .HasColumnType("decimal(18,2)");
 

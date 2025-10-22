@@ -68,6 +68,16 @@ namespace StockService.Data
                 Quantity = domainStock.Quantity.Value
             };
 
-
+        public async Task SaveDecreasedStockFromList(List<Stock> domains)
+        {
+            foreach (var domain in domains)
+            {
+                var entity = await _cxt.Stocks.FirstOrDefaultAsync(e => e.ArticleNumber == domain.ArticleNumber.Value);
+                if (entity == null) continue;
+                entity.Quantity = domain.Quantity.Value;
+                _cxt.Update(entity);
+            }
+            await _cxt.SaveChangesAsync();
+        }
     }
 }

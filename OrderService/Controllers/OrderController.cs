@@ -70,12 +70,13 @@ namespace OrderService.Controllers
         {
             try
             {
-                var createdOrder = await _service.CreateOrder(dto);
-                return CreatedAtAction(nameof(GetOrderByOrderNumber), new { orderNumber = createdOrder.OrderNumber }, createdOrder);
+                await _service.CreateOrder(dto);
+                //return CreatedAtAction(nameof(GetOrderByOrderNumber), new { orderNumber = createdOrder.OrderNumber }, createdOrder);
+                return NoContent();
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                throw;
+                return StatusCode(StatusCodes.Status500InternalServerError, $"An unexpected error has occurred: {ex.Message}.");
             }
         }
 

@@ -4,8 +4,6 @@ using ProductService.Data;
 using ProductService.Exceptions;
 using ProductService.Models.DTOs;
 using ProductService.Services;
-using SharedLib;
-using static System.Net.WebRequestMethods;
 
 namespace ProductService.Controllers
 {
@@ -55,7 +53,7 @@ namespace ProductService.Controllers
                 return StatusCode(StatusCodes.Status500InternalServerError, $"An unexpected error has occurred: {ex.Message}.");
             }
         }
-        [HttpPost("/pricesfororder")]
+        [HttpPost("pricesfororder")]
         public async Task<IActionResult> GetProductPricesForOrder([FromBody] ProductListDto dto)
         {
             try

@@ -143,5 +143,19 @@ namespace StockService.Controllers
                 throw;
             }
         }
+
+        [HttpPut("decrease")]
+        public async Task<IActionResult> DecreaseStocksFromOrder([FromBody] StockListDto dto)
+        {
+            try
+            {
+                await _stockService.DecreaseStockFromOrderAsync(dto);
+                return NoContent();
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, $"An unexpected error has occurred: {ex.Message}.");
+            }
+        }
     }
 }

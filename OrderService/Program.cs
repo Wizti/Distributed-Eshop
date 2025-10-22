@@ -27,7 +27,7 @@ namespace OrderService
             // Domain Services
             builder.Services.AddHttpClient<IOrderApiClient, OrderApiClient>(client =>
             {
-                client.BaseAddress = new Uri("https://localhost:7000");
+                client.BaseAddress = new Uri("http://localhost:7000");
             });
             builder.Services.AddScoped<IOrderAppService, OrderAppService>();
 

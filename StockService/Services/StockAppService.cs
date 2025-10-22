@@ -1,5 +1,6 @@
 ﻿using SharedLib;
 using StockService.Data;
+using StockService.Models.DomainModels;
 using StockService.Models.Dtos;
 using StockService.Models.DTOs;
 using StockService.Services.HttpClients;
@@ -38,6 +39,23 @@ namespace StockService.Services
             await _repository.SaveAsync(newStock);
 
             return true;
+        }
+
+        public async Task DecreaseStockFromOrderAsync(StockListDto dto)
+        {
+            var articleNumbers = dto.Stocks.Select(s => ArticleNumber.FromExisting(s.ArtNumber)).ToList();
+            var stocksDelta = dto.ToDomain();
+            var totalStocks = await _repository.FindFromArticleNumberListAsync(articleNumbers);
+            var newTotalStocks = new List<Stock>();
+
+            foreach (var s in totalStocks)
+            {
+                var stockDelta = stocksDelta.FirstOrDefault(d => d.ArticleNumber == s.ArticleNumber);
+                if (stockDelta == null) continue;
+                 newTotalStocks.Add(s.Decrease(stockDelta.Quantity));
+            }
+
+            await _repository.SaveDecreasedStockFromList(newTotalStocks);
         }
 
         public async Task<StockListDto> FindFromArticleNumberListAsync(ProductListDto dto)

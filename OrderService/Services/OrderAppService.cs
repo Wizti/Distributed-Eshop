@@ -25,9 +25,10 @@ namespace OrderService.Services
             {
                 ArticleNumbers = dto.OrderRows.Select(or => or.ArtNumber).ToList()
             };
-            var stockDtos = await _client.GetStockQuantityForProducts(productListDto);
+            var totalStockDtos = await _client.GetStockQuantityForProducts(productListDto);
+            if (totalStockDtos == null) return;
             var stockStatus = StockStatusOptions.Available;
-            foreach(var stock in stockDtos)
+            foreach(var stock in totalStockDtos.Stocks)
             {
                 var orderAmount = dto.OrderRows.FirstOrDefault(or => or.ArtNumber == stock.ArtNumber)!.Amount;
                 if (orderAmount > stock.Amount)
@@ -58,12 +59,22 @@ namespace OrderService.Services
                     );
 
                 await _repository.SaveOrder(order);
+
+                var stockDtos = new StockListDto
+                {
+                    Stocks = dto.OrderRows
+                        .Select(or => new StockDto { Amount = or.Amount, ArtNumber = or.ArtNumber })
+                        .ToList()
+                };
+
+                await _client.DecreaseStockQuantities(stockDtos);
+
                 var notificationDto = new NotificationDto
                 {
                     UserId = dto.CustomerId,
                     Message = "Your order has been placed."
                 };
-                await _client.SendOrderConfirmationToCustomer(notificationDto);
+                //await _client.SendOrderConfirmationToCustomer(notificationDto);
             }
             else
             {
@@ -72,7 +83,7 @@ namespace OrderService.Services
                     UserId = dto.CustomerId,
                     Message = "One or more products do not have enough articles in stock."
                 };
-                await _client.SendOrderConfirmationToCustomer(notificationDto);
+                //await _client.SendOrderConfirmationToCustomer(notificationDto);
             }
         }
 
@@ -90,12 +101,6 @@ namespace OrderService.Services
         {
             throw new NotImplementedException();
         }
-
-        public Task<OrderDto> UpdateOrder(UpdateOrderDto dto)
-        {
-            throw new NotImplementedException();
-        }
-
         public Task UpdateOrder(string orderNumber, UpdateOrderDto dto)
         {
             throw new NotImplementedException();
