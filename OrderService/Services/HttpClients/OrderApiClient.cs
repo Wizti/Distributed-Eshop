@@ -1,4 +1,6 @@
 ﻿using OrderService.Models.DTOs;
+using ProductService.Exceptions;
+using SharedLib;
 
 namespace OrderService.Services.HttpClients
 {
@@ -15,6 +17,11 @@ namespace OrderService.Services.HttpClients
         {
             var dto = await _client.GetFromJsonAsync<StockDto>($"api/stock/{articleNumber}");
             return dto;
+        }
+
+        public async Task SendOrderConfirmationToCustomer(NotificationDto dto)
+        {
+            await _client.PostAsJsonAsync("api/notifications", dto);
         }
     }
 }
