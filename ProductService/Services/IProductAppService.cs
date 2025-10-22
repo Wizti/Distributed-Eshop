@@ -14,5 +14,6 @@ namespace ProductService.Services
         Task<CategoryDto?> GetCategoryByPrefix(string prefix);
         Task <CategoryDto> CreateCategoryAsync(CreateCategoryDto dto);
         Task UpdateCategoryAsync(string prefix, UpdateCategoryDto dto);
+        Task<List<ProductDto>> GetProductPricesForOrderAsync(ProductListDto dto);
     }
 }

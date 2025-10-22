@@ -39,12 +39,7 @@ namespace ProductService.Services
                 Amount = dto.Amount
             };
 
-            var response = await _client.CreateStockForNewProduct(stockDto);
-            if (!response)
-            {
-                //await _productRepository.RemoveProductByArticleNumber(product);
-                throw new ExternalServiceUnavailableException("StockService");
-            }
+            await _client.CreateStockForNewProduct(stockDto);
             return productDto;
         }
 
@@ -121,6 +116,19 @@ namespace ProductService.Services
         {
             var category = await _categoryRepository.GetByCategoryPrefixAsync(prefix);
             return category != null;
+        }
+
+        public async Task<List<ProductDto>> GetProductPricesForOrderAsync(ProductListDto dto)
+        {
+            var articleNumberList = dto.ArticleNumbers.Select(an => ArticleNumber.FromExisting(an)).ToList();
+            var products = await _productRepository.GetProductsFromList(articleNumberList);
+
+            var productListDto = products.Select(p => p.ToDto()).ToList();
+
+            if (productListDto.Count() == 0)
+                throw new NotFoundException("No products matches articlenumbers in list.");
+
+            return productListDto;
         }
     }
 }

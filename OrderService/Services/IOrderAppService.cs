@@ -9,7 +9,7 @@ namespace OrderService.Services
         Task<OrderDto?> FindOrderByOrderNumber(string orderNumber);
         Task<List<OrderDto>> GetAllOrders();
         Task<List<OrderDto>> GetOrdersByCustomerId(string customerId);
-        Task<OrderDto> CreateOrder(CreateOrderDto dto);
+        Task CreateOrder(CreateOrderDto dto);
         Task UpdateOrder(string orderNumber, UpdateOrderDto dto);
         Task UpdateOrderStatus(string orderNumber, string status);
     }

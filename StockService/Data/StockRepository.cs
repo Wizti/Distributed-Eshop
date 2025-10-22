@@ -14,11 +14,12 @@ namespace StockService.Data
             _cxt = cxt;
         }
 
-        public async Task<Stock?> FindByArticleNumberAsync(ArticleNumber articleNumber)
+        public async Task<List<Stock>> FindFromArticleNumberListAsync(List<ArticleNumber> articleNumbers)
         {
-            var entity = await _cxt.Stocks.AsNoTracking().FirstOrDefaultAsync(a => a.ArticleNumber == articleNumber.Value);
-
-            return entity is null ? null : MapToDomain(entity);
+            var articleNumberValues = articleNumbers.Select(an => an.Value).ToList();
+            var entities = await _cxt.Stocks.Where(e => articleNumberValues.Contains(e.ArticleNumber)).ToListAsync();
+            var domains = entities.Select(e => MapToDomain(e)).ToList();
+            return domains;
         }
 
         public async Task<List<Stock>> ListAvailableStockAsync()
@@ -47,6 +48,12 @@ namespace StockService.Data
             await _cxt.SaveChangesAsync();
         }
 
+        public async Task<Stock?> FindByArticleNumberAsync(ArticleNumber articleNumber)
+        {
+            var stock = await _cxt.Stocks.FirstOrDefaultAsync(s => s.ArticleNumber == articleNumber.Value);
+            return stock is null ? null : MapToDomain(stock);
+        }
+
         private static Stock MapToDomain(StockEntity entity)
             => new Stock
             {
@@ -60,5 +67,17 @@ namespace StockService.Data
                 ArticleNumber = domainStock.ArticleNumber.Value,
                 Quantity = domainStock.Quantity.Value
             };
+
+        public async Task SaveDecreasedStockFromList(List<Stock> domains)
+        {
+            foreach (var domain in domains)
+            {
+                var entity = await _cxt.Stocks.FirstOrDefaultAsync(e => e.ArticleNumber == domain.ArticleNumber.Value);
+                if (entity == null) continue;
+                entity.Quantity = domain.Quantity.Value;
+                _cxt.Update(entity);
+            }
+            await _cxt.SaveChangesAsync();
+        }
     }
 }
