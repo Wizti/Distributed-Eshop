@@ -36,5 +36,15 @@ namespace OrderService.Services
         {
             throw new NotImplementedException();
         }
+
+        public Task UpdateOrder(string orderNumber, UpdateOrderDto dto)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task UpdateOrderStatus(string orderNumber, string status)
+        {
+            throw new NotImplementedException();
+        }
     }
 }
