@@ -1,6 +1,8 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Conventions;
 using ProductService.Data.Mappings;
 using ProductService.Models.DomainModels;
+using ProductService.Models.EntityModels;
 using SharedLib;
 
 namespace ProductService.Data
@@ -56,5 +58,15 @@ namespace ProductService.Data
                 await _ctx.SaveChangesAsync();
             }
         }
+
+        public async Task<List<Product>> GetProductsFromList(List<ArticleNumber> articleNumbers)
+        {
+            var articleNumbersValues = articleNumbers.Select(an => an.Value).ToList();
+
+            var entities = await _ctx.Products.Where(e => articleNumbersValues.Contains(e.ArticleNumber)).ToListAsync();
+            var products = entities.Select(e => e.ToDomain()).ToList();
+            return products;
+        }
     }
 }
+

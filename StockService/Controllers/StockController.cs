@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using SharedLib;
 using StockService.Models.DomainModels;
 using StockService.Models.Dtos;
+using StockService.Models.DTOs;
 using StockService.Services;
 using System.Net;
 
@@ -36,17 +37,17 @@ namespace StockService.Controllers
 
         }
 
-        // GET: api/Stock/{id}
-        [HttpGet("{articleNumber}")]
-        public async Task<ActionResult<StockDto>> GetByArticleNumber(string articleNumber)
+        // GET: api/Stock/selected
+        [HttpPost("selected")]
+        public async Task<ActionResult<StockDto>> GetByArticleNumbers([FromBody] ProductListDto dto)
         {
             try
             {
-                var response = await _stockService.FindByArticleNumberAsync(articleNumber);
+                var response = await _stockService.FindFromArticleNumberListAsync(dto);
 
-                if (response == null)
+                if (response.Stocks.Count() == 0)
                 {
-                    return NotFound("Article not found");
+                    return NotFound("Stocks not found");
                 }
 
                 return Ok(response);
@@ -127,7 +128,7 @@ namespace StockService.Controllers
             {
                 await _stockService.CreateStockAsync(dto);
 
-                return CreatedAtAction(nameof(GetByArticleNumber), new { articleNumber = dto.ArtNumber }, dto);
+                return NoContent();
             }
             catch (ArgumentException e)
             {

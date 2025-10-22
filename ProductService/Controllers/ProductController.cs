@@ -1,8 +1,11 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using ProductService.Data;
 using ProductService.Exceptions;
 using ProductService.Models.DTOs;
 using ProductService.Services;
+using SharedLib;
+using static System.Net.WebRequestMethods;
 
 namespace ProductService.Controllers
 {
@@ -52,6 +55,27 @@ namespace ProductService.Controllers
                 return StatusCode(StatusCodes.Status500InternalServerError, $"An unexpected error has occurred: {ex.Message}.");
             }
         }
+        [HttpPost("/pricesfororder")]
+        public async Task<IActionResult> GetProductPricesForOrder([FromBody] ProductListDto dto)
+        {
+            try
+            {
+                var productPricesDto = await _productAppService.GetProductPricesForOrderAsync(dto);
+                return Ok(productPricesDto);
+            }
+            catch (NotFoundException ex)
+            {
+                return NotFound(ex.Message);
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(ex.Message);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, $"An unexpected error has occurred: {ex.Message}.");
+            }
+        }
 
         [HttpPost]
         public async Task<IActionResult> CreateProduct([FromBody] CreateProductDto dto)
@@ -80,7 +104,7 @@ namespace ProductService.Controllers
         }
 
         [HttpPut("{articleNumber}")]
-        public async Task<IActionResult> UpdateProduct(string articleNumber,[FromBody] UpdateProductDto dto)
+        public async Task<IActionResult> UpdateProduct(string articleNumber, [FromBody] UpdateProductDto dto)
         {
             try
             {

@@ -1,6 +1,7 @@
 ﻿using SharedLib;
 using StockService.Data;
 using StockService.Models.Dtos;
+using StockService.Models.DTOs;
 using StockService.Services.HttpClients;
 
 namespace StockService.Services
@@ -39,13 +40,13 @@ namespace StockService.Services
             return true;
         }
 
-        public async Task<StockDto?> FindByArticleNumberAsync(string articleNumber)
+        public async Task<StockListDto> FindFromArticleNumberListAsync(ProductListDto dto)
         {
-            var validArticleNumber = ArticleNumber.FromExisting(articleNumber);
+            var articleNumberList = dto.ArticleNumbers.Select(an => ArticleNumber.FromExisting(an)).ToList();
+            var stocks = await _repository.FindFromArticleNumberListAsync(articleNumberList);
 
-            var stock = await _repository.FindByArticleNumberAsync(validArticleNumber);
-
-            return stock is null ? null : StockDto.FromDomain(stock);
+            var stockListDto = StockListDto.FromDomain(stocks);
+            return stockListDto;
         }
 
         public async Task<bool> IncreaseStockAsync(string articleNumber, ChangeStockDto dto)
