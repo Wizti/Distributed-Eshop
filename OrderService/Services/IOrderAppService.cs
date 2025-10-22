@@ -10,6 +10,7 @@ namespace OrderService.Services
         Task<List<OrderDto>> GetAllOrders();
         Task<List<OrderDto>> GetOrdersByCustomerId(string customerId);
         Task<OrderDto> CreateOrder(CreateOrderDto dto);
-        Task <OrderDto> UpdateOrder(UpdateOrderDto dto);
+        Task UpdateOrder(string orderNumber, UpdateOrderDto dto);
+        Task UpdateOrderStatus(string orderNumber, string status);
     }
 }

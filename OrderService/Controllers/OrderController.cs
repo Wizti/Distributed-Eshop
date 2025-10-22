@@ -85,13 +85,7 @@ namespace OrderService.Controllers
         {
             try
             {
-                if (orderNumber != dto.OrderNr)
-                {
-                    return BadRequest("Order number in the URL does not match the order number in the body.");
-                }
-
-                await _service.UpdateOrder(dto);
-
+                await _service.UpdateOrder(orderNumber, dto);
                 return NoContent();
 
             }
@@ -106,12 +100,7 @@ namespace OrderService.Controllers
         {
             try
             {
-
-                if (orderNumber != dto.OrderNr)
-                {
-                    return BadRequest("Order number in the URL does not match the order number in the body.");
-                }
-                await _service.UpdateOrder(dto);
+                await _service.UpdateOrderStatus(orderNumber, status);
                 return NoContent();
             }
             catch (Exception)
