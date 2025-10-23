@@ -27,7 +27,12 @@ namespace OrderService.Controllers
                 {
                     return NotFound($"Order with order number {orderNumber} not found.");
                 }
+
                 return Ok(order);
+            }
+            catch(ArgumentException ex)
+            {
+                return BadRequest(ex.Message);
             }
             catch (Exception)
             {
@@ -56,7 +61,12 @@ namespace OrderService.Controllers
             try
             {
                 var orders = await _service.GetOrdersByCustomerId(customerId);
+                
                 return Ok(orders);
+            }
+            catch (ArgumentException e)
+            {
+                return BadRequest(e.Message);
             }
             catch (Exception)
             {
@@ -80,33 +90,22 @@ namespace OrderService.Controllers
             }
         }
 
-        // PUT: api/Order/{orderNumber}
-        [HttpPut("{orderNumber}")]
-        public async Task<IActionResult> UpdateOrder(string orderNumber, [FromBody] UpdateOrderDto dto)
-        {
-            try
-            {
-                await _service.UpdateOrder(orderNumber, dto);
-                return NoContent();
-
-            }
-            catch (Exception)
-            {
-                throw;
-            }
-        }
-
         [HttpPatch("{orderNumber}/status")]
         public async Task<IActionResult> UpdateOrderStatus(string orderNumber, [FromBody] string status)
         {
             try
             {
-                await _service.UpdateOrderStatus(orderNumber, status);
+                var result = await _service.UpdateOrderStatus(orderNumber, status);
+                if(result == false)
+                {
+                    return BadRequest("Not a valid status");
+                }
+
                 return NoContent();
-            }
-            catch (Exception)
+            }            
+            catch(Exception e)
             {
-                throw;
+                return BadRequest(e.Message);
             }
         }
 

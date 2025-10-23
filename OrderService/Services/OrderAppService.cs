@@ -12,11 +12,13 @@ namespace OrderService.Services
     {
         private readonly IOrderRepository _repository;
         private readonly IOrderApiClient _client;
+        private readonly ILogger<OrderAppService> _logger;
 
-        public OrderAppService(IOrderRepository repository, IOrderApiClient client)
+        public OrderAppService(IOrderRepository repository, IOrderApiClient client, ILogger<OrderAppService> logger)
         {
             _repository = repository;
             _client = client;
+            _logger = logger;
         }
 
         public async Task CreateOrder(CreateOrderDto dto)
@@ -25,10 +27,13 @@ namespace OrderService.Services
             {
                 ArticleNumbers = dto.OrderRows.Select(or => or.ArtNumber).ToList()
             };
+
+            _logger.LogInformation("Fetching stockQuantity...");
             var totalStockDtos = await _client.GetStockQuantityForProducts(productListDto);
             if (totalStockDtos == null) return;
+
             var stockStatus = StockStatusOptions.Available;
-            foreach(var stock in totalStockDtos.Stocks)
+            foreach (var stock in totalStockDtos.Stocks)
             {
                 var orderAmount = dto.OrderRows.FirstOrDefault(or => or.ArtNumber == stock.ArtNumber)!.Amount;
                 if (orderAmount > stock.Amount)
@@ -38,6 +43,7 @@ namespace OrderService.Services
                 }
             }
 
+            _logger.LogInformation("Fetching productPrices...");
             var productPriceDtos = await _client.GetPricesFromProductList(productListDto);
 
             List<OrderRow> orderRows = new List<OrderRow>();
@@ -51,13 +57,17 @@ namespace OrderService.Services
                         Quantity.Create(quantity)
                     ));
             }
+
             if (stockStatus == StockStatusOptions.Available)
             {
+
+
                 var order = Order.Create(
                         CustomerId.FromExisting(dto.CustomerId),
                         orderRows
                     );
 
+                _logger.LogInformation("Sending order to save in database...");
                 await _repository.SaveOrder(order);
 
                 var stockDtos = new StockListDto
@@ -87,28 +97,42 @@ namespace OrderService.Services
             }
         }
 
-        public Task<OrderDto?> FindOrderByOrderNumber(string orderNumber)
+        public async Task<OrderDto?> FindOrderByOrderNumber(string orderNumber)
         {
-            throw new NotImplementedException();
+            var order = await _repository.FindOrderByOrderNumber(OrderNumber.FromExisting(orderNumber));
+
+            return order is null ? null : OrderDto.FromDomain(order);
         }
 
-        public Task<List<OrderDto>> GetAllOrders()
+        public async Task<List<OrderDto>> GetAllOrders()
         {
-            throw new NotImplementedException();
+            var orders = await _repository.GetAllOrders();
+
+            return orders.Select(OrderDto.FromDomain).ToList();
         }
 
-        public Task<List<OrderDto>> GetOrdersByCustomerId(string customerId)
+        public async Task<List<OrderDto>> GetOrdersByCustomerId(string customerId)
         {
-            throw new NotImplementedException();
-        }
-        public Task UpdateOrder(string orderNumber, UpdateOrderDto dto)
-        {
-            throw new NotImplementedException();
+            var orders = await _repository.GetOrdersByCustomerId(CustomerId.FromExisting(customerId));
+
+            return orders.Select(OrderDto.FromDomain).ToList();
         }
 
-        public Task UpdateOrderStatus(string orderNumber, string status)
+        public async Task<bool> UpdateOrderStatus(string orderNumber, string status)
         {
-            throw new NotImplementedException();
+            var order = await _repository.FindOrderByOrderNumber(OrderNumber.FromExisting(orderNumber));
+            if (order == null)
+            {
+                throw new Exception("Order not found");
+            }
+
+            if (OrderStatusOptions.CheckIfValidStatus(status))
+            {
+                order.UpdateOrderStatus(OrderStatusOptions.FromString(status));
+                await _repository.SaveOrder(order);
+                return true;
+            }
+            return false;
         }
     }
 }

@@ -23,6 +23,7 @@ namespace OrderService
             // DAL
             builder.Services.AddDbContext<OrderDbContext>(options => options.UseSqlServer(builder.Configuration.GetConnectionString("Default")));
             builder.Services.AddScoped<IOrderRepository, OrderRepository>();
+            builder.Logging.AddConsole();
 
             // Domain Services
             builder.Services.AddHttpClient<IOrderApiClient, OrderApiClient>(client =>

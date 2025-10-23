@@ -23,9 +23,17 @@
                 "InProgress" => InProgress,
                 "Sent" => Sent,
                 "Done" => Done,
-                "Cancelled" => Cancelled,
-                _ => throw new ArgumentException($"Invalid order status: {status}", nameof(status)),
+                "Cancelled" => Cancelled                
             };
+        }
+
+        public static bool CheckIfValidStatus(string status)
+        {
+            if (status == "Pending" || status == "InProgress" || status == "Sent" || status == "Done" || status == "Cancelled")
+            {
+                return true;
+            }
+            else return false;
         }
 
         public override string ToString() => Value;
