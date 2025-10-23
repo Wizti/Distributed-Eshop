@@ -7,10 +7,12 @@ namespace OrderService.Services.HttpClients
     public class OrderApiClient : IOrderApiClient
     {
         private readonly HttpClient _client;
+        private ILogger<OrderApiClient> _logger;
 
-        public OrderApiClient(HttpClient client)
+        public OrderApiClient(HttpClient client, ILogger<OrderApiClient> logger)
         {
             _client = client;
+            _logger = logger;
         }
 
         public async Task DecreaseStockQuantities(StockListDto dto)
@@ -31,9 +33,20 @@ namespace OrderService.Services.HttpClients
 
         public async Task<StockListDto?> GetStockQuantityForProducts(ProductListDto dto)
         {
-            var response = await _client.PostAsJsonAsync($"api/stock/selected", dto);
-            var stockListDto = await response.Content.ReadFromJsonAsync<StockListDto>();
-            return stockListDto;
+            try
+            {
+                var response = await _client.PostAsJsonAsync($"api/stock/selected", dto);
+                var stockListDto = await response.Content.ReadFromJsonAsync<StockListDto>();
+                return stockListDto;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error occurred while calling StockService API.");
+                throw;
+            }
+            
+            
+            
         }
 
         public async Task SendOrderConfirmationToCustomer(NotificationDto dto)
