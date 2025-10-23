@@ -5,7 +5,6 @@ namespace OrderService.Models.Dtos
 {
     public class UpdateOrderDto
     {
-        public string OrderStatus { get; set; } = "";
         public List<UpdateOrderRowDto> OrderRows { get; set; } = new();   
     
     }
