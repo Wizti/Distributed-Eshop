@@ -28,10 +28,10 @@ namespace OrderService.Models.DomainModels
             _orderRows = new List<OrderRow>(orderRows);
         }
 
-        public static Order Create(UserId userId, List<OrderRow> orderRows)
+        public static Order Create(UserId userId, List<OrderRow> orderRows, OrderNumber orderNumber)
         {
             return new Order(
-                OrderNumber.CreateNew(),
+                OrderNumber.FromExisting(orderNumber.Value),
                 userId,
                 OrderStatusOptions.Pending,
                 StockStatusOptions.Available,

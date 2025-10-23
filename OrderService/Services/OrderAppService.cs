@@ -61,11 +61,24 @@ namespace OrderService.Services
             if (stockStatus == StockStatusOptions.Available)
             {
 
+                string orderNumber;
+                do
+                {
+                    var tempOrderNumber = OrderNumber.CreateNew();
+                    var existingOrder = await _repository.FindOrderByOrderNumber(tempOrderNumber);
+                    if (existingOrder == null) 
+                    {
+                        orderNumber = tempOrderNumber.Value;
+                        break;
+                    }
+                } while (true);
 
                 var order = Order.Create(
                         UserId.FromExisting(dto.UserId),
-                        orderRows
+                        orderRows,
+                        OrderNumber.FromExisting(orderNumber)
                     );
+
 
                 _logger.LogInformation("Sending order to save in database...");
                 await _repository.SaveOrder(order);
