@@ -6,7 +6,7 @@ namespace OrderService.Models.EntityModels
     {
         public int Id { get; set; }
         public string OrderNumber { get; set; } = "";
-        public string CustomerId { get; set; } = "";
+        public string UserId { get; set; } = "";
 
         public string OrderStatus { get; set; } = "";
         public string StockStatus { get; set; } = "";

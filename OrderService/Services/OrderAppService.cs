@@ -54,7 +54,7 @@ namespace OrderService.Services
             if (stockStatus == StockStatusOptions.Available)
             {
                 var order = Order.Create(
-                        CustomerId.FromExisting(dto.CustomerId),
+                        UserId.FromExisting(dto.UserId),
                         orderRows
                     );
 
@@ -71,7 +71,7 @@ namespace OrderService.Services
 
                 var notificationDto = new NotificationDto
                 {
-                    UserId = dto.CustomerId,
+                    UserId = dto.UserId,
                     Message = "Your order has been placed."
                 };
                 //await _client.SendOrderConfirmationToCustomer(notificationDto);
@@ -80,7 +80,7 @@ namespace OrderService.Services
             {
                 var notificationDto = new NotificationDto
                 {
-                    UserId = dto.CustomerId,
+                    UserId = dto.UserId,
                     Message = "One or more products do not have enough articles in stock."
                 };
                 //await _client.SendOrderConfirmationToCustomer(notificationDto);
@@ -97,7 +97,7 @@ namespace OrderService.Services
             throw new NotImplementedException();
         }
 
-        public Task<List<OrderDto>> GetOrdersByCustomerId(string customerId)
+        public Task<List<OrderDto>> GetOrdersByUserId(string userId)
         {
             throw new NotImplementedException();
         }

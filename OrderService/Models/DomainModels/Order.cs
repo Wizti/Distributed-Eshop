@@ -6,7 +6,7 @@ namespace OrderService.Models.DomainModels
     public class Order
     {
         public OrderNumber OrderNumber { get; private set; }
-        public CustomerId CustomerId { get; private set; }
+        public UserId UserId { get; private set; }
         public OrderStatusOptions OrderStatus { get; private set; }
         public StockStatusOptions StockStatus { get; private set; }
         public DateTimeOffset CreatedAt { get; private set; }
@@ -17,10 +17,10 @@ namespace OrderService.Models.DomainModels
 
         public Order() { }
 
-        private Order(OrderNumber orderNumber, CustomerId customerId, OrderStatusOptions orderStatus, StockStatusOptions stockStatus, DateTimeOffset createdAt, DateTimeOffset updatedAt, List<OrderRow> orderRows)
+        private Order(OrderNumber orderNumber, UserId userId, OrderStatusOptions orderStatus, StockStatusOptions stockStatus, DateTimeOffset createdAt, DateTimeOffset updatedAt, List<OrderRow> orderRows)
         {
             OrderNumber = orderNumber;
-            CustomerId = customerId;
+            UserId = userId;
             OrderStatus = orderStatus;
             StockStatus = stockStatus;
             CreatedAt = createdAt;
@@ -28,11 +28,11 @@ namespace OrderService.Models.DomainModels
             _orderRows = new List<OrderRow>(orderRows);
         }
 
-        public static Order Create(CustomerId customerId, List<OrderRow> orderRows)
+        public static Order Create(UserId userId, List<OrderRow> orderRows)
         {
             return new Order(
                 OrderNumber.CreateNew(),
-                customerId,
+                userId,
                 OrderStatusOptions.Pending,
                 StockStatusOptions.Available,
                 DateTimeOffset.UtcNow,
@@ -41,11 +41,11 @@ namespace OrderService.Models.DomainModels
                 );
         }
 
-        public static Order FromExisting(OrderNumber orderNumber, CustomerId customerId, OrderStatusOptions orderStatus, StockStatusOptions stockStatus, DateTimeOffset createdAt, DateTimeOffset updatedAt, List<OrderRow> orderRows)
+        public static Order FromExisting(OrderNumber orderNumber, UserId userId, OrderStatusOptions orderStatus, StockStatusOptions stockStatus, DateTimeOffset createdAt, DateTimeOffset updatedAt, List<OrderRow> orderRows)
         {
             return new Order(
                 orderNumber,
-                customerId,
+                userId,
                 orderStatus,
                 stockStatus,
                 createdAt,

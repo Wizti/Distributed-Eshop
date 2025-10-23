@@ -14,7 +14,7 @@ namespace IdentityService.Data
             _userManager = userManager;
         }
 
-        public Task<Customer?> FindByCustomerIdAsync(CustomerId customerId)
+        public Task<Customer?> FindByUserIdAsync(UserId userId)
         {
             throw new NotImplementedException();
         }

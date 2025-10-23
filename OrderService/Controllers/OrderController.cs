@@ -50,12 +50,12 @@ namespace OrderService.Controllers
             }
         }
 
-        [HttpGet("customer/{customerId}")]
-        public async Task<IActionResult> GetOrdersByCustomerId(string customerId)
+        [HttpGet("customer/{userId}")]
+        public async Task<IActionResult> GetOrdersByUserId(string userId)
         {
             try
             {
-                var orders = await _service.GetOrdersByCustomerId(customerId);
+                var orders = await _service.GetOrdersByUserId(userId);
                 return Ok(orders);
             }
             catch (Exception)

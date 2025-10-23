@@ -7,6 +7,6 @@ namespace IdentityService.Data
     {
         Task SaveAsync(Admin admin, string password);
         Task<Admin?> FindByEmailAsync(string email);
-        Task<Admin?> FindByAdminIdAsync(UserId adminId);
+        Task<Admin?> FindByAdminIdAsync(UserId_ adminId);
     }
 }
