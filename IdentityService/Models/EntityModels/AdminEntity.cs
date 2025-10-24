@@ -6,7 +6,7 @@ namespace IdentityService.Models.EntityModels
     {
         public AdminEntity()
         {
-            Role = Roles.Admin;
+            Role = AppRoles.Admin;
         }
     }
 }

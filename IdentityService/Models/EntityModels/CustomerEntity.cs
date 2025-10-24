@@ -9,7 +9,7 @@ namespace IdentityService.Models.EntityModels
         public string City { get; set; } = string.Empty;
         public CustomerEntity()
         {
-            Role = Roles.Customer;
+            Role = AppRoles.Customer;
         }
     }
 }

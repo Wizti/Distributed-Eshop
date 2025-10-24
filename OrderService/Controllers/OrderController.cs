@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using OrderService.Models.Dtos;
 using OrderService.Services;
 
@@ -83,6 +84,10 @@ namespace OrderService.Controllers
                 await _service.CreateOrder(dto);
                 //return CreatedAtAction(nameof(GetOrderByOrderNumber), new { orderNumber = createdOrder.OrderNumber }, createdOrder);
                 return NoContent();
+            }
+            catch (DbUpdateException ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, "Something went wrong when trying to place order.");
             }
             catch (Exception ex)
             {

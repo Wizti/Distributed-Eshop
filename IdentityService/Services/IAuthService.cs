@@ -1,10 +1,10 @@
 ﻿using IdentityService.Models.DomainModels;
+using SharedLib;
 
 namespace IdentityService.Services
 {
     public interface IAuthService
     {
-        Task<string> GenerateJwtTokenAsync(Customer customer);
-        Task<bool> CheckPasswordAsync(Customer customer, string password);
+        Task<string?> CheckCredentialsAsync(Credentials credentials);
     }
 }

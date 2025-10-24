@@ -26,7 +26,6 @@ namespace IdentityService
             builder.Services.AddDbContext<UserDbContext>(options => options.UseSqlServer(builder.Configuration.GetConnectionString("Default")));
             builder.Services.AddScoped<IIdentityAppService, IdentityAppService>();
             builder.Services.AddScoped<IAdminRepository, AdminRepository>();
-            builder.Services.AddScoped<ICustomerRepository, CustomerRepository>();
             builder.Services.AddScoped<IAuthService, AuthService>();
             builder.Services.AddHttpClient<IIdentityApiClient, IdentityApiClient>(client =>
             {

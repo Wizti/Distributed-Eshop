@@ -2,5 +2,8 @@
 {
     public interface IIdentityAppService
     {
+        Task Login();
+        Task RegisterCustomer();
+        Task UpdateAccount();
     }
 }

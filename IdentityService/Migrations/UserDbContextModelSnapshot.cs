@@ -34,11 +34,6 @@ namespace IdentityService.Migrations
                         .IsConcurrencyToken()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("Discriminator")
-                        .IsRequired()
-                        .HasMaxLength(21)
-                        .HasColumnType("nvarchar(21)");
-
                     b.Property<string>("Email")
                         .HasMaxLength(256)
                         .HasColumnType("nvarchar(256)");
@@ -79,13 +74,18 @@ namespace IdentityService.Migrations
 
                     b.Property<string>("Role")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(8)
+                        .HasColumnType("nvarchar(8)");
 
                     b.Property<string>("SecurityStamp")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("TwoFactorEnabled")
                         .HasColumnType("bit");
+
+                    b.Property<string>("UserDomainId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("UserName")
                         .HasMaxLength(256)
@@ -101,9 +101,12 @@ namespace IdentityService.Migrations
                         .HasDatabaseName("UserNameIndex")
                         .HasFilter("[NormalizedUserName] IS NOT NULL");
 
+                    b.HasIndex("UserDomainId")
+                        .IsUnique();
+
                     b.ToTable("AspNetUsers", (string)null);
 
-                    b.HasDiscriminator().HasValue("User");
+                    b.HasDiscriminator<string>("Role").HasValue("User");
 
                     b.UseTphMappingStrategy();
                 });
@@ -245,7 +248,7 @@ namespace IdentityService.Migrations
                 {
                     b.HasBaseType("IdentityService.Models.EntityModels.User");
 
-                    b.HasDiscriminator().HasValue("AdminEntity");
+                    b.HasDiscriminator().HasValue("Admin");
                 });
 
             modelBuilder.Entity("IdentityService.Models.EntityModels.CustomerEntity", b =>
@@ -264,7 +267,7 @@ namespace IdentityService.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.HasDiscriminator().HasValue("CustomerEntity");
+                    b.HasDiscriminator().HasValue("Customer");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>

@@ -5,7 +5,7 @@ namespace IdentityService.Data
 {
     public class AdminRepository : IAdminRepository
     {
-        public Task<Admin?> FindByAdminIdAsync(UserId_ adminId)
+        public Task<Admin?> FindByAdminIdAsync(UserId adminId)
         {
             throw new NotImplementedException();
         }

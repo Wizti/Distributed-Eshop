@@ -5,10 +5,10 @@ namespace OrderService.Models.DomainModels
 {
     public class Order
     {
-        public OrderNumber OrderNumber { get; private set; }
-        public UserId UserId { get; private set; }
-        public OrderStatusOptions OrderStatus { get; private set; }
-        public StockStatusOptions StockStatus { get; private set; }
+        public OrderNumber OrderNumber { get; private set; } = default!;
+        public UserId UserId { get; private set; } = default!;
+        public OrderStatusOptions OrderStatus { get; private set; } = default!;
+        public StockStatusOptions StockStatus { get; private set; } = default!;
         public DateTimeOffset CreatedAt { get; private set; }
         public DateTimeOffset UpdatedAt { get; private set; }
 

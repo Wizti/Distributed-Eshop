@@ -1,4 +1,6 @@
-﻿using OrderService.Data;
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using OrderService.Data;
 using OrderService.Models.DomainModels;
 using OrderService.Models.Dtos;
 using OrderService.Models.DTOs;
@@ -61,27 +63,26 @@ namespace OrderService.Services
             if (stockStatus == StockStatusOptions.Available)
             {
 
-                string orderNumber;
-                do
+                int maxRetries = 3;
+                var userId = UserId.FromExisting(dto.UserId);
+                for (int i = 0; i < maxRetries; i++)
                 {
-                    var tempOrderNumber = OrderNumber.CreateNew();
-                    var existingOrder = await _repository.FindOrderByOrderNumber(tempOrderNumber);
-                    if (existingOrder == null) 
+                    var order = Order.Create(userId, orderRows, OrderNumber.CreateNew());
+                    try
                     {
-                        orderNumber = tempOrderNumber.Value;
-                        break;
+                        _logger.LogInformation("Attempting to save order in database... Attempt {AttemptNumber} for OrderNumber {OrderNumber}", i + 1, order.OrderNumber.Value);
+                        await _repository.SaveOrder(order);
                     }
-                } while (true);
-
-                var order = Order.Create(
-                        UserId.FromExisting(dto.UserId),
-                        orderRows,
-                        OrderNumber.FromExisting(orderNumber)
-                    );
-
-
-                _logger.LogInformation("Sending order to save in database...");
-                await _repository.SaveOrder(order);
+                    catch (DbUpdateException)
+                    {
+                        if (i == maxRetries - 1)
+                        {
+                            _logger.LogError("Failed to place order after several retries. Aborting...");
+                            throw;
+                        }
+                        _logger.LogWarning("Duplicate OrderNumber detected. Retrying...");
+                    }
+                }
 
                 var stockDtos = new StockListDto
                 {

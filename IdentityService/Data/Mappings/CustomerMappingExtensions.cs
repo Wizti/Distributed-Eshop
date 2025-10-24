@@ -1,25 +1,45 @@
 ﻿using IdentityService.Models.DomainModels;
 using IdentityService.Models.EntityModels;
 using SharedLib;
+using System.IO;
 
 namespace IdentityService.Data.Mappings
 {
     public static class CustomerMappingExtensions
     {
         // Entity <-> Domain mapping
-        public static Customer ToDomain(this CustomerEntity entity) => new Customer
-        {
+        public static Customer ToDomain(this CustomerEntity entity) => 
+            Customer.FromExisting(
+                    UserId.FromExisting(entity.UserDomainId),
+                    Email.Create(entity.Email!),
+                    Address.Create(entity.Street, entity.PostalCode, entity.City),
+                    FullName.Create(entity.FirstName, entity.LastName),
+                    PhoneNumber.Create(entity.PhoneNumber!)
+                );
+        
 
-        };
-
-        public static CustomerEntity ToEntity(this Customer domain) => new CustomerEntity
-        {
-
-        };
+        //public static CustomerEntity ToEntity(this Customer domain) => new CustomerEntity
+        //{
+        //    FirstName = domain.FullName.FirstName,
+        //    LastName = domain.FullName.LastName,
+        //    Street = domain.Address.Street,
+        //    PostalCode = domain.Address.PostalCode,
+        //    City = domain.Address.City,
+        //    PhoneNumber = domain.PhoneNumber.Value,
+        //    Email = domain.Email.Value,
+        //    UserDomainId = domain.UserDomainId.Value,  
+        //};
 
         public static void MapOnto(this Customer domain, CustomerEntity entity)
         {
-
+            entity.FirstName = domain.FullName.FirstName;
+            entity.LastName = domain.FullName.LastName;
+            entity.Street = domain.Address.Street;
+            entity.PostalCode = domain.Address.PostalCode;
+            entity.City = domain.Address.City;
+            entity.PhoneNumber = domain.PhoneNumber.Value;
+            entity.Email = domain.Email.Value;
+            entity.UserDomainId = domain.UserDomainId.Value;
         }
 
         //// DTO <-> Domain mapping

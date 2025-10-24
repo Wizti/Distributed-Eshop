@@ -4,8 +4,8 @@ namespace StockService.Models.DomainModels
 {
     public class Stock
     {
-        public ArticleNumber ArticleNumber{ get; set; }
-        public Quantity Quantity { get; set; }
+        public ArticleNumber ArticleNumber { get; set; } = default!;
+        public Quantity Quantity { get; set; } = default!;
 
         public Stock() { }
 

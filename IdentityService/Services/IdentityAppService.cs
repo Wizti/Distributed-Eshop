@@ -6,12 +6,25 @@ namespace IdentityService.Services
     public class IdentityAppService : IIdentityAppService
     {
         private readonly IAuthService _authService;
-        private readonly ICustomerRepository _customerRepository;
 
-        public IdentityAppService(IAuthService authService, ICustomerRepository customerRepository)
+        public IdentityAppService(IAuthService authService)
         {
             _authService = authService;
-            _customerRepository = customerRepository;
+        }
+
+        public Task Login()
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task RegisterCustomer()
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task UpdateAccount()
+        {
+            throw new NotImplementedException();
         }
     }
 }
