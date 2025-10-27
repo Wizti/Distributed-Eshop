@@ -5,7 +5,6 @@ namespace IdentityService.Data
 {
     public interface ICustomerRepository
     {
-        Task<Customer?> GetByEmailAsync(Email email);
-        Task<Customer?> GetByUserIdAsync(UserId userId);
+        Task<Customer?> GetByCustomerIdAsync(UserId userId);
     }
 }

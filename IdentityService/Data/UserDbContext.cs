@@ -20,7 +20,6 @@ namespace IdentityService.Data
                 .HasValue<AdminEntity>(AppRoles.Admin)
                 .HasValue<CustomerEntity>(AppRoles.Customer);
 
-
             builder.Entity<User>(e =>
             {
                 e.HasIndex(u => u.UserDomainId).IsUnique();

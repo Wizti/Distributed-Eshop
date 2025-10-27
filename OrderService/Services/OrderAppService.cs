@@ -81,7 +81,9 @@ namespace OrderService.Services
                             throw;
                         }
                         _logger.LogWarning("Duplicate OrderNumber detected. Retrying...");
+                        continue;
                     }
+                    break;
                 }
 
                 var stockDtos = new StockListDto

@@ -1,9 +1,11 @@
-﻿namespace IdentityService.Services
+﻿using IdentityService.Models.DTOs;
+
+namespace IdentityService.Services
 {
     public interface IIdentityAppService
     {
-        Task Login();
-        Task RegisterCustomer();
-        Task UpdateAccount();
+        Task<string?> LoginAsync(LoginDto dto);
+        Task RegisterCustomerAsync(RegisterDto dto);
+        Task UpdateAccountAsync(string customerId, UpdateCustomerDto dto);
     }
 }

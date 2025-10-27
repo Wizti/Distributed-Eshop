@@ -1,12 +1,10 @@
-﻿using SharedLib;
-
+﻿
 namespace IdentityService.Models.EntityModels
 {
     public class AdminEntity : User
     {
-        public AdminEntity()
+        public AdminEntity() : base()
         {
-            Role = AppRoles.Admin;
         }
     }
 }

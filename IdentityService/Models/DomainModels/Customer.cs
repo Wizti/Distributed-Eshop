@@ -24,7 +24,7 @@ namespace IdentityService.Models.DomainModels
 
         public static Customer CreateNew(Email email, Address address, FullName fullName, PhoneNumber phoneNumber) 
         {
-            return new Customer(email, address, fullName, phoneNumber);
+            return new Customer(UserId.CreateNew(), email, address, fullName, phoneNumber);
         }
         public static Customer FromExisting(UserId userId, Email email, Address address, FullName fullName, PhoneNumber phoneNumber)
         {

@@ -17,10 +17,15 @@ namespace SharedLib
 
         public static Email Create(string value)
         {
-            var email = new MailAddress(value);
-            if (!(email.Address == value))
+            try
+            {
+                _ = new MailAddress(value);
+                return new Email(value);
+            }
+            catch
+            {
                 throw new ArgumentException("Input is not a valid email address.");
-            return new Email(value);
+            }
         }
     }
 }

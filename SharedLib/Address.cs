@@ -16,15 +16,17 @@ namespace SharedLib
 
         public static Address Create(string street, string postalCode, string city)
         {
-            if (!IsCityNameValid(city) || !IsPostalCodeValid(postalCode))
-                throw new ArgumentException("One or more input parameters are of incorrect format.");
+            if (!IsPostalCodeValid(postalCode))
+                throw new ArgumentException("Input postal code is of incorrect format.");
+            if (!IsCityNameValid(city))
+                throw new ArgumentException("Input city name is invalid.");
             postalCode = postalCode.Replace(" ", "");
             return new Address(street, postalCode, city);
         }
 
         private static bool IsPostalCodeValid(string input)
         {
-            return Regex.IsMatch(input, @"^(?:\s *\d\s *){ 5}$");
+            return Regex.IsMatch(input, @"^\s*(?:\d\s*){5}$");
         }
 
         private static bool IsCityNameValid(string input)

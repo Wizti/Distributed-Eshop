@@ -1,4 +1,5 @@
 ﻿using IdentityService.Models.DomainModels;
+using IdentityService.Models.DTOs;
 using IdentityService.Models.EntityModels;
 using SharedLib;
 using System.IO;
@@ -16,19 +17,19 @@ namespace IdentityService.Data.Mappings
                     FullName.Create(entity.FirstName, entity.LastName),
                     PhoneNumber.Create(entity.PhoneNumber!)
                 );
-        
 
-        //public static CustomerEntity ToEntity(this Customer domain) => new CustomerEntity
-        //{
-        //    FirstName = domain.FullName.FirstName,
-        //    LastName = domain.FullName.LastName,
-        //    Street = domain.Address.Street,
-        //    PostalCode = domain.Address.PostalCode,
-        //    City = domain.Address.City,
-        //    PhoneNumber = domain.PhoneNumber.Value,
-        //    Email = domain.Email.Value,
-        //    UserDomainId = domain.UserDomainId.Value,  
-        //};
+
+        public static CustomerEntity ToEntity(this Customer domain) => new CustomerEntity
+        {
+            FirstName = domain.FullName.FirstName,
+            LastName = domain.FullName.LastName,
+            Street = domain.Address.Street,
+            PostalCode = domain.Address.PostalCode,
+            City = domain.Address.City,
+            PhoneNumber = domain.PhoneNumber.Value,
+            Email = domain.Email.Value,
+            UserDomainId = domain.UserDomainId.Value,
+        };
 
         public static void MapOnto(this Customer domain, CustomerEntity entity)
         {
@@ -43,6 +44,34 @@ namespace IdentityService.Data.Mappings
         }
 
         //// DTO <-> Domain mapping
+
+        // RegisterDto -> Domain 
+        public static Customer ToDomain(this RegisterDto dto) => Customer.CreateNew
+        (
+            Email.Create(dto.Email),
+            Address.Create(dto.Street, dto.PostalCode, dto.City),
+            FullName.Create(dto.FirstName, dto.LastName),
+            PhoneNumber.Create(dto.PhoneNumber)
+        );
+
+        // UpdateCustomerDto -> Domain 
+        public static void MapOnto(this UpdateCustomerDto dto, Customer domain)
+        {
+            var fullName = FullName.Create(dto.FirstName, dto.LastName);
+            var phoneNumber = PhoneNumber.Create(dto.PhoneNumber);
+            var address = Address.Create(dto.Street, dto.PostalCode, dto.City);
+
+            domain.ChangeFullName(fullName);
+            domain.ChangePhoneNumber(phoneNumber);
+            domain.ChangeAddress(address);
+        }
+        // Domain -> CustomerDto
+        public static CustomerDto ToDto(this Customer domain) => new CustomerDto
+        {
+            
+        };
+
+
 
         // CreateProductDto -> Domain
         //public static Product ToDomain(this CreateProductDto dto) => new Product

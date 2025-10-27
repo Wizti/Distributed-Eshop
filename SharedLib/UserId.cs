@@ -25,8 +25,6 @@ namespace SharedLib
         {
             var pattern = @"^[A-Z0-9]{4}-[A-Z0-9]{4}$";
             bool isValid = Regex.IsMatch(existingId.ToUpper(), pattern);
-
-            var isGuid = Guid.TryParse(existingId, out var guid);
             if (!isValid) throw new ArgumentException();
 
             return new UserId(existingId);
