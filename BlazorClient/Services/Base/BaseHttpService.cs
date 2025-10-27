@@ -25,15 +25,7 @@ namespace BlazorClient.Services.Base
                 return data;
             }
         }*/
-        protected async Task GetBearerToken()
-        {
-            var token = await _localStorageService.GetItemAsync<string>("authToken");
-
-            if (!string.IsNullOrEmpty(token))
-            {
-                _client. DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
-            }
-        }
+        
 
         public Task PostAsync<T>(string uri, T data)
         {

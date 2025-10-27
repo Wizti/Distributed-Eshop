@@ -1,9 +1,10 @@
 ﻿using BlazorClient.Models.VMs;
 using BlazorClient.Services.Base;
+using System.Net.Http.Json;
 
 namespace BlazorClient.Services
 {
-    public class ProductService
+    public class ProductService : IProductService
     {
         private readonly IClient _client;
 
@@ -12,9 +13,15 @@ namespace BlazorClient.Services
             _client = client;
         }
 
-        public async Task<ProductVM> GetAllProducts()
+        public async Task<List<ProductVM>> GetAllProducts()
         {
-            var productDtos = await _client.GetProducts();
+            var response = await _client.GetProducts("api/products");
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new Exception($"Fel vid hämtning av producter");
+            }
+            return await response.Content.ReadFromJsonAsync<List<ProductVM>>() ?? new();
+
         }
     }
 }

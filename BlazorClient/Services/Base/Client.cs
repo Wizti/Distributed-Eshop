@@ -8,19 +8,29 @@ namespace BlazorClient.Services.Base
 {
     public class Client : IClient
     {
+        private readonly HttpClient _httpClient;
         private readonly ILocalStorageService _localStorageService;
-        public HttpClient _httpClient { get; }
 
-        public Client(ILocalStorageService localStorageService, HttpClient httpClient)
+        public Client(HttpClient httpClient, ILocalStorageService localStorage)
         {
-            _localStorageService = localStorageService;
             _httpClient = httpClient;
+            _localStorageService = localStorage;
         }
 
-        public async Task GetProducts(string uri)
+        protected async Task GetBearerToken()
         {
-            var products =  await _httpClient.GetAsync(uri);
+            var token = await _localStorageService.GetItemAsync<string>("authToken");
+
+            if (!string.IsNullOrEmpty(token))
+            {
+                _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            }
         }
-        
+
+        public async Task<HttpResponseMessage> GetProducts(string uri)
+        {
+            // adda bearertoken här om de behövs.
+            return await _httpClient.GetAsync(uri);
+        }
     }
 }
