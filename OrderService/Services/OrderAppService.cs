@@ -1,4 +1,6 @@
-﻿using OrderService.Data;
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using OrderService.Data;
 using OrderService.Models.DomainModels;
 using OrderService.Models.Dtos;
 using OrderService.Models.DTOs;
@@ -61,14 +63,28 @@ namespace OrderService.Services
             if (stockStatus == StockStatusOptions.Available)
             {
 
-
-                var order = Order.Create(
-                        CustomerId.FromExisting(dto.CustomerId),
-                        orderRows
-                    );
-
-                _logger.LogInformation("Sending order to save in database...");
-                await _repository.SaveOrder(order);
+                int maxRetries = 3;
+                var userId = UserId.FromExisting(dto.UserId);
+                for (int i = 0; i < maxRetries; i++)
+                {
+                    var order = Order.Create(userId, orderRows, OrderNumber.CreateNew());
+                    try
+                    {
+                        _logger.LogInformation("Attempting to save order in database... Attempt {AttemptNumber} for OrderNumber {OrderNumber}", i + 1, order.OrderNumber.Value);
+                        await _repository.SaveOrder(order);
+                    }
+                    catch (DbUpdateException)
+                    {
+                        if (i == maxRetries - 1)
+                        {
+                            _logger.LogError("Failed to place order after several retries. Aborting...");
+                            throw;
+                        }
+                        _logger.LogWarning("Duplicate OrderNumber detected. Retrying...");
+                        continue;
+                    }
+                    break;
+                }
 
                 var stockDtos = new StockListDto
                 {
@@ -81,7 +97,7 @@ namespace OrderService.Services
 
                 var notificationDto = new NotificationDto
                 {
-                    UserId = dto.CustomerId,
+                    UserId = dto.UserId,
                     Message = "Your order has been placed."
                 };
                 //await _client.SendOrderConfirmationToCustomer(notificationDto);
@@ -90,7 +106,7 @@ namespace OrderService.Services
             {
                 var notificationDto = new NotificationDto
                 {
-                    UserId = dto.CustomerId,
+                    UserId = dto.UserId,
                     Message = "One or more products do not have enough articles in stock."
                 };
                 //await _client.SendOrderConfirmationToCustomer(notificationDto);
@@ -111,9 +127,9 @@ namespace OrderService.Services
             return orders.Select(OrderDto.FromDomain).ToList();
         }
 
-        public async Task<List<OrderDto>> GetOrdersByCustomerId(string customerId)
+        public async Task<List<OrderDto>> GetOrdersByUserId(string userId)
         {
-            var orders = await _repository.GetOrdersByCustomerId(CustomerId.FromExisting(customerId));
+            var orders = await _repository.GetOrdersByUserId(UserId.FromExisting(userId));
 
             return orders.Select(OrderDto.FromDomain).ToList();
         }

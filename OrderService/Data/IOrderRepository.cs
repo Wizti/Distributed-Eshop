@@ -7,7 +7,7 @@ namespace OrderService.Data
     {
         Task<Order?> FindOrderByOrderNumber(OrderNumber orderNumber);
         Task<List<Order>> GetAllOrders();
-        Task<List<Order>> GetOrdersByCustomerId(CustomerId customerId);
+        Task<List<Order>> GetOrdersByUserId(UserId userId);
         Task SaveOrder(Order order);
     }
 }

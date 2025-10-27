@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using OrderService.Models.Dtos;
 using OrderService.Services;
 
@@ -55,12 +56,12 @@ namespace OrderService.Controllers
             }
         }
 
-        [HttpGet("customer/{customerId}")]
-        public async Task<IActionResult> GetOrdersByCustomerId(string customerId)
+        [HttpGet("customer/{userId}")]
+        public async Task<IActionResult> GetOrdersByUserId(string userId)
         {
             try
             {
-                var orders = await _service.GetOrdersByCustomerId(customerId);
+                var orders = await _service.GetOrdersByUserId(userId);
                 
                 return Ok(orders);
             }
@@ -83,6 +84,10 @@ namespace OrderService.Controllers
                 await _service.CreateOrder(dto);
                 //return CreatedAtAction(nameof(GetOrderByOrderNumber), new { orderNumber = createdOrder.OrderNumber }, createdOrder);
                 return NoContent();
+            }
+            catch (DbUpdateException ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, "Something went wrong when trying to place order.");
             }
             catch (Exception ex)
             {

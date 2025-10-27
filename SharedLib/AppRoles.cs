@@ -6,9 +6,9 @@ using System.Threading.Tasks;
 
 namespace SharedLib
 {
-    public static class Role
+    public static class AppRoles
     {
-        const string Admin = "Admin";
-        const string Customer = "Customer";
+        public const string Admin = "Admin";
+        public const string Customer = "Customer";
     }
 }

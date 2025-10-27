@@ -28,9 +28,9 @@ namespace OrderService.Data
             return orders.Select(MapToDomain).ToList();
         }
 
-        public async Task<List<Order>> GetOrdersByCustomerId(CustomerId customerId)
+        public async Task<List<Order>> GetOrdersByUserId(UserId userId)
         {
-            var orders = await _cxt.Orders.Where(c => c.CustomerId == customerId.Value).Include(o => o.OrderRows).ToListAsync();
+            var orders = await _cxt.Orders.Where(c => c.UserId == userId.Value).Include(o => o.OrderRows).ToListAsync();
 
             return orders.Select(MapToDomain).ToList();
         }
@@ -62,7 +62,7 @@ namespace OrderService.Data
         private static Order MapToDomain(OrderEntity entity)
             => Order.FromExisting(
                 OrderNumber.FromExisting(entity.OrderNumber),
-                CustomerId.FromExisting(entity.CustomerId),
+                UserId.FromExisting(entity.UserId),
                 OrderStatusOptions.FromString(entity.OrderStatus),
                 StockStatusOptions.FromString(entity.StockStatus),
                 entity.CreatedAt,
@@ -79,7 +79,7 @@ namespace OrderService.Data
         => new OrderEntity
         {
             OrderNumber = domainOrder.OrderNumber.Value,
-            CustomerId = domainOrder.CustomerId.Value,
+            UserId = domainOrder.UserId.Value,
             OrderStatus = domainOrder.OrderStatus.Value,
             StockStatus = domainOrder.StockStatus.Value,
             CreatedAt = domainOrder.CreatedAt,
