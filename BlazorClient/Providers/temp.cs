@@ -1,6 +1,6 @@
 ﻿namespace BlazorClient.Models.VMs
 {
-    public class temp
+    public class temp1
     {
     }
 }
