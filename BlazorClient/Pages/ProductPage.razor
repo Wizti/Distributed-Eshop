@@ -1,0 +1,158 @@
+﻿@using Blazorise
+@using Blazorise.Icons.FontAwesome
+@using System.Globalization
+@inject IProductService ProductService
+@inject NavigationManager NavigationManager
+
+@page "/products/{ArticleNumber}"
+
+<PageTitle>Product</PageTitle>
+
+<Container Class="py-4">
+    @if (Loading)
+    {
+        <div class="d-flex justify-content-center align-items-center py-5">
+            <Spinner Color="Color.Primary" Size="SpinnerSize.Large" />
+            <div class="ms-3 text-muted">Loading product…</div>
+        </div>
+    }
+    else if (!string.IsNullOrEmpty(Message) && ProductVM is null)
+    {
+        <Alert Color="Color.Warning">
+            @Message
+        </Alert>
+
+        <div class="mt-3">
+            <Button Color="Color.Primary" Outline="true" @onclick="@(() => NavigationManager.NavigateTo("/products"))">
+                Back to products
+            </Button>
+        </div>
+    }
+    else if (ProductVM != null)
+    {
+        <div class="mb-3">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="/">Home</a></li>
+                    <li class="breadcrumb-item"><a href="/products">Products</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">@ProductVM.Name</li>
+                </ol>
+            </nav>
+        </div>
+
+        <Row Class="g-4">
+            <Column Col="12" Md="5">
+                <Card Class="shadow-sm">
+                    <img src="@GetPlaceholderUrl(ProductVM.Name)" alt="@ProductVM.Name" class="card-img-top product-image" />
+                    <CardBody>
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <CardTitle Class="mb-1">@ProductVM.Name</CardTitle>
+                                <CardSubtitle Class="text-muted">@ProductVM.ArticleNumber</CardSubtitle>
+                            </div>
+                            <Badge Color="Color.Secondary" Pill="true">@ProductVM.CategoryName</Badge>
+                        </div>
+                    </CardBody>
+                </Card>
+            </Column>
+
+            <Column Col="12" Md="7">
+                <Card Class="h-100 shadow-sm p-3">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h3 class="mb-0 text-primary">@ProductVM.Price.ToString("C", CultureInfo.CurrentCulture)</h3>
+                        <div class="d-flex gap-2">
+                            <Button Color="Color.Secondary" Outline="true" @onclick="@(() => NavigationManager.NavigateTo("/products"))">
+                                <Blazorise.Icons.FontAwesome.Icon Name="FontAwesomeIcons.ArrowLeft" Class="me-2" />
+                                Back
+                            </Button>
+
+                            <Button Color="Color.Primary" @onclick="AddToCart">
+                                <Blazorise.Icons.FontAwesome.Icon Name="FontAwesomeIcons.CartPlus" Class="me-2" />
+                                Add to cart
+                            </Button>
+                        </div>
+                    </div>
+
+                    <h6 class="text-muted">Description</h6>
+                    <CardText>
+                        @((!string.IsNullOrWhiteSpace(ProductVM.Description)) ? ProductVM.Description : "No description available.")
+                    </CardText>
+
+                    <div class="mt-4">
+                        <dl class="row mb-0">
+                            <dt class="col-sm-4 text-muted">Article number</dt>
+                            <dd class="col-sm-8">@ProductVM.ArticleNumber</dd>
+
+                            <dt class="col-sm-4 text-muted">Category</dt>
+                            <dd class="col-sm-8">@ProductVM.CategoryName</dd>
+                        </dl>
+                    </div>
+                </Card>
+            </Column>
+        </Row>
+    }
+</Container>
+
+@code {
+    [Parameter]
+    public string ArticleNumber { get; set; } = string.Empty;
+
+    public ProductVM? ProductVM { get; set; }
+
+    public string Message { get; set; } = string.Empty;
+    public bool Loading { get; set; } = true;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        Loading = true;
+        Message = string.Empty;
+        ProductVM = null;
+
+        if (string.IsNullOrWhiteSpace(ArticleNumber))
+        {
+            Message = "Invalid product identifier.";
+            Loading = false;
+            return;
+        }
+
+        try
+        {
+            ProductVM = await ProductService.GetProductByArticleNumber(ArticleNumber);
+            if (ProductVM is null)
+            {
+                Message = "Product not found.";
+            }
+        }
+        catch (Exception)
+        {
+            Message = "Unable to load product at this time.";
+        }
+        finally
+        {
+            Loading = false;
+        }
+    }
+
+    private static string GetPlaceholderUrl(string name)
+    {
+        var text = string.IsNullOrWhiteSpace(name) ? "Product" : name;
+        return $"https://via.placeholder.com/800x500.png?text={Uri.EscapeDataString(text)}";
+    }
+
+    private void AddToCart()
+    {
+        // Placeholder action — wire this up to your cart service later.
+    }
+}
+
+<style scoped>
+.product-image {
+    height: 420px;
+    object-fit: cover;
+    width: 100%;
+}
+
+media (max-width: 767.98px) {
+    .product-image { height: 260px; }
+}
+</style>

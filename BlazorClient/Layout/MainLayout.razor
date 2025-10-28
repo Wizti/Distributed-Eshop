@@ -1,16 +1,14 @@
 ﻿@inherits LayoutComponentBase
-<div class="page">
-    <div>
-        
-    </div>
+@using Blazorise
 
-    <main>
-        <div class="top-row px-4">
-            <NavMenu />
-        </div>
+<Layout>
+    <LayoutHeader>
+        <Header />
+    </LayoutHeader>
 
-        <article class="content px-4">
+    <LayoutContent>
+        <div class="container py-4">
             @Body
-        </article>
-    </main>
-</div>
+        </div>
+    </LayoutContent>
+</Layout>

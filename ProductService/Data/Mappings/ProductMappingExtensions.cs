@@ -40,7 +40,7 @@ namespace ProductService.Data.Mappings
         // CreateProductDto -> Domain
         public static Product ToDomain(this CreateProductDto dto) => new Product
         {
-            ArticleNumber = ArticleNumber.CreateNew(dto.CategoryPrefix),
+            ArticleNumber = ArticleNumber.CreateNew(),
             Name = dto.Name,
             Description = dto.Description,
             Price = Money.Create(dto.Price),

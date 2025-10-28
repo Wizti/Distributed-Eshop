@@ -1,0 +1,42 @@
+﻿@inject IProductService ProductService
+
+@page "/products"
+
+
+<PageTitle>Products</PageTitle>
+
+<h3>Products:</h3>
+@if(products?.Count > 0)
+{
+    <ProductList Products="@products"></ProductList>
+}
+else if (loading)
+{
+    <p>Loading products...</p>
+}
+else
+{
+    <p>@message</p>
+}
+
+
+
+@code {
+
+    private List<ProductListVM> products = new();
+    private bool loading = true;
+    private string message = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            products = await ProductService.GetProducts();
+        }
+        catch (Exception ex)
+        {
+            message = ex.Message;
+        }
+        loading = false;
+    }
+}

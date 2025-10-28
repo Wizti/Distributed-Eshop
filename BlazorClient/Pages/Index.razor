@@ -1,0 +1,25 @@
+﻿@page "/"
+@using Blazorise
+@using Blazorise.Icons.FontAwesome
+@inject NavigationManager navigationManager;
+
+<Container Class="text-center mt-5">
+    <Heading Size="HeadingSize.Is2" Class="mb-3">
+        Välkommen till Distributed E-Shop!
+    </Heading>
+
+    <Text Class="text-muted mb-4">
+        Här kan du utforska produkter, lägga ordrar och hantera ditt konto.
+    </Text>
+
+    <Button Color="Color.Primary" Size="Size.Large" Clicked="@(() => Redirect("/products"))">
+        <Blazorise.Icons.FontAwesome.Icon Name="FontAwesomeIcons.ShoppingCart"/> Visa produkter
+    </Button>
+</Container>
+
+@code {
+    public void Redirect(string path)
+    {
+        navigationManager.NavigateTo(path);
+    }
+}
