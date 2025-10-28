@@ -1,4 +1,6 @@
-﻿@page "/"
+﻿@inject IProductService ProductService
+
+@page "/"
 
 <PageTitle>Home</PageTitle>
 
@@ -7,4 +9,29 @@
 <Blazorise.Bootstrap5.Components.Button Color="Color.Info">Click me</Blazorise.Bootstrap5.Components.Button>
 <Rating Color="Color.Primary"></Rating>
 
+@if(products?.Count > 0)
+{
+    <h3>Products:</h3>
+    <ul>
+        @foreach(var product in products)
+        {
+            <li>@product.Name - $@product.Price</li>
+        }
+    </ul>
+}
+else
+{
+    <p>Loading products...</p>
+}
+
 Welcome to your new app.
+
+@code {
+
+    private List<ProductVM> products = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        products = await ProductService.GetProducts();
+    }
+}

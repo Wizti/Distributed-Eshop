@@ -3,6 +3,6 @@ namespace BlazorClient.Services.Base
 {
     public interface IClient
     {
-        Task<HttpResponseMessage> GetProducts(string uri);
+        Task<HttpResponseMessage> GetAsync(string uri);
     }
 }

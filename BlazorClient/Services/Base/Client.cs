@@ -27,8 +27,9 @@ namespace BlazorClient.Services.Base
             }
         }
 
-        public async Task<HttpResponseMessage> GetProducts(string uri)
+        public async Task<HttpResponseMessage> GetAsync(string uri)
         {
+            // await GetBearerToken();
             // adda bearertoken här om de behövs.
             return await _httpClient.GetAsync(uri);
         }

@@ -13,15 +13,14 @@ namespace BlazorClient.Services
             _client = client;
         }
 
-        public async Task<List<ProductVM>> GetAllProducts()
+        public async Task<List<ProductVM>> GetProducts()
         {
-            var response = await _client.GetProducts("api/products");
+            var response = await _client.GetAsync("api/products");
             if (!response.IsSuccessStatusCode)
             {
-                throw new Exception($"Fel vid hämtning av producter");
+                throw new Exception($"Could not retrieve products.");
             }
             return await response.Content.ReadFromJsonAsync<List<ProductVM>>() ?? new();
-
         }
     }
 }
