@@ -1,0 +1,58 @@
+﻿using BlazorClient.Models.DTOs;
+using BlazorClient.Models.VMs;
+using BlazorClient.Providers;
+using BlazorClient.Services.Base;
+using Blazored.LocalStorage;
+using Microsoft.AspNetCore.Components.Authorization;
+using System.Net.Http.Json;
+
+namespace BlazorClient.Services
+{
+    public class AuthService : IAuthService
+    {
+        private readonly IClient _client;
+        private readonly ILocalStorageService _localStorageService;
+        private readonly ApiAuthStateProvider _apiAuthStateProvider;
+
+        public AuthService(IClient client, ILocalStorageService localStorageService, ApiAuthStateProvider apiauthStateProvider)
+        {
+            _client = client;
+            _localStorageService = localStorageService;
+            _apiAuthStateProvider = apiauthStateProvider;
+        }
+
+        public async Task<bool> Login(LoginVM loginVM)
+        {
+            try
+            {
+                LoginDto dto = new LoginDto
+                {
+                    Email = loginVM.Email,
+                    Password = loginVM.Password
+                };
+
+                var response = await _client.PostAsync("api/auth/login", dto);
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    return false;
+                }
+                var content = await response.Content.ReadAsStringAsync();
+
+                await _localStorageService.SetItemAsync("authToken", content);
+                await _apiAuthStateProvider.LoggedIn();
+
+                return true;
+            }
+            catch (Exception e)
+            {
+                throw new Exception("An error occurred during login.", e);
+            }            
+        }
+
+        public async Task Logout()
+        {
+            await _apiAuthStateProvider.LoggedOut();
+        }
+    }
+}

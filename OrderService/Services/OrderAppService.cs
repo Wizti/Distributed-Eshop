@@ -31,6 +31,7 @@ namespace OrderService.Services
             };
 
             _logger.LogInformation("Fetching stockQuantity...");
+
             var totalStockDtos = await _client.GetStockQuantityForProducts(productListDto);
             if (totalStockDtos == null) return;
 
