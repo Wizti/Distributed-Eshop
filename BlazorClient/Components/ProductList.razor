@@ -1,0 +1,127 @@
+﻿@using Blazorise
+@using Blazorise.Icons.FontAwesome
+@using System.Globalization
+@inject NavigationManager NavigationManager
+
+@if (Products is null || !Products.Any())
+{
+    <Container class="py-4">
+        <Alert Color="Color.Warning">No products available.</Alert>
+    </Container>
+}
+else
+{
+    <Container class="py-3 product-grid">
+        @foreach (var row in GetRows())
+        {
+            <Row class="mb-3">
+                @foreach (var p in row)
+                {
+                    <Column Class="mb-4 product-col" Style="@GetColumnStyle()">
+                        @if (p is null)
+                        {
+                            <!-- placeholder card keeps layout consistent -->
+                            <Card class="h-100 placeholder-card" aria-hidden="true"></Card>
+                        }
+                        else
+                        {
+                            <Card class="h-100 product-card">
+                                <a class="text-decoration-none d-block" role="button" @onclick="() => NavigateToProduct(p.ArticleNumber)">
+                                    <CardImage Src="@GetPlaceholderUrl(p.Name)" Alt="@p.Name" Style="height:180px; object-fit:cover;" />
+                                    <CardBody>
+                                        <CardTitle>@p.Name</CardTitle>
+                                        <CardSubtitle>
+                                            <small class="text-muted">@p.CategoryName</small>
+                                        </CardSubtitle>
+                                        <CardText class="mt-2">@p.Price.ToString("C", CultureInfo.CurrentCulture)</CardText>
+                                    </CardBody>
+                                </a>
+                                <CardFooter>
+                                    <Button Color="Color.Primary" Size="Size.Small" Outline Clicked="() => NavigateToProduct(p.ArticleNumber)">
+                                        View
+                                    </Button>
+                                </CardFooter>
+                            </Card>
+                        }
+                    </Column>
+                }
+            </Row>
+        }
+    </Container>
+}
+
+@code {
+    [Parameter]
+    public List<ProductListVM> Products { get; set; } = new();
+
+    // Number of items per row. Default 4. Set this from parent if needed.
+    [Parameter]
+    public int ItemsPerRow { get; set; } = 4;
+
+    private static string GetPlaceholderUrl(string name)
+    {
+        var text = string.IsNullOrWhiteSpace(name) ? "Product" : name;
+        return $"https://via.placeholder.com/400x250.png?text={Uri.EscapeDataString(text)}";
+    }
+
+    private void NavigateToProduct(string? articleNumber)
+    {
+        if (string.IsNullOrWhiteSpace(articleNumber))
+        {
+            NavigationManager.NavigateTo("/products");
+            return;
+        }
+
+        NavigationManager.NavigateTo($"products/{articleNumber}");
+    }
+
+    // Returns rows of products with the last row padded with nulls so each row has the same count.
+    private IEnumerable<List<ProductListVM?>> GetRows()
+    {
+        if (Products is null)
+            yield break;
+
+        var perRow = Math.Max(1, ItemsPerRow);
+        for (int i = 0; i < Products.Count; i += perRow)
+        {
+            var row = Products.Skip(i).Take(perRow).Cast<ProductListVM?>().ToList();
+            while (row.Count < perRow)
+            {
+                row.Add(null);
+            }
+            yield return row;
+        }
+    }
+
+    // Produces inline style to force equal column widths so each row visually has the same number of products.
+    private string GetColumnStyle()
+    {
+        var perRow = Math.Max(1, ItemsPerRow);
+        var pct = 100.0 / perRow;
+        return $"flex: 0 0 {pct}%; max-width: {pct}%;";
+    }
+}
+
+<style scoped>
+.product-card a {
+    color: inherit;
+}
+
+/* Keep footer buttons aligned */
+.product-card .card-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: .5rem;
+}
+
+/* Invisible placeholder to maintain layout — same visual footprint as a real card */
+.placeholder-card {
+    visibility: hidden;
+}
+
+/* Small horizontal padding to match spacing you'd expect from columns */
+.product-col {
+    padding-left: .5rem;
+    padding-right: .5rem;
+}
+</style>

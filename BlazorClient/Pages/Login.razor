@@ -1,0 +1,47 @@
+﻿@page "/login";
+@inject IAuthService _authService;
+
+
+<h3 class="text-center">Login</h3>
+<Div Class="d-flex justify-content-center mx-auto">
+    <Form>
+        <Field>
+            <FieldLabel RequiredIndicator=true>Email</FieldLabel>
+            <TextEdit Role="TextRole.Email" @bind-Text="@loginVM.Email" Placeholder="Enter email...">
+                <FieldHelp></FieldHelp>
+            </TextEdit>
+
+            <FieldLabel RequiredIndicator=true>Password</FieldLabel>
+            <TextEdit Role="TextRole.Password" TextEditType="TextEditType.Password" @bind-Text="@loginVM.Password" Placeholder="Enter password...">
+                <FieldHelp></FieldHelp>
+            </TextEdit>
+        </Field>
+
+        <Field>
+            <Button Color="Color.Primary" Type="ButtonType.Submit" PreventDefaultOnSubmit Clicked="@HandleLogin">Login</Button>
+        </Field>
+
+        <Text>@ValidationMessage</Text>
+    </Form>
+</Div>
+
+
+
+@code {
+    public LoginVM loginVM { get; set; } = new();
+    public string ValidationMessage { get; set; } = string.Empty;
+    bool result;
+
+    public async Task HandleLogin()
+    {
+        try
+        {
+            result = await _authService.Login(loginVM);
+            ValidationMessage = result ? "Logged in!" : "Login failed."; 
+        }
+        catch (Exception ex)
+        {
+            ValidationMessage = ex.Message;
+        }
+    }
+}

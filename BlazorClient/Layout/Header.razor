@@ -1,0 +1,39 @@
+﻿@using Blazorise.Icons.FontAwesome
+
+<Bar Background="Background.Primary" ThemeContrast="ThemeContrast.Dark">
+    <BarBrand>
+        <BarItem>
+            <Link class="navbar-brand text-white fw-bold" To="/">
+                🛒 Distributed E-Shop
+            </Link>
+        </BarItem>
+    </BarBrand>
+
+    <BarToggler />
+
+    <BarMenu>
+        <BarStart>
+            <BarItem>
+                <Link To="/products" Class="text-white mx-2 text-decoration-none text-primary-hover">Produkter</Link>
+            </BarItem>
+            <BarItem>
+                <Link To="/orders" Class="text-white mx-2 text-decoration-none text-primary-hover">Ordrar</Link>
+            </BarItem>
+        </BarStart>
+
+        <BarEnd>
+            <BarItem>
+                <Link To="/login" Class="text-white mx-2 text-decoration-none text-primary-hover">
+                    <Blazorise.Icons.FontAwesome.Icon Name="FontAwesomeIcons.User" />
+                    Logga in
+                </Link>
+            </BarItem>
+            <BarItem>
+                <Link To="/register" Class="text-white mx-2 text-decoration-none text-primary-hover">
+                    <Blazorise.Icons.FontAwesome.Icon Name="FontAwesomeIcons.UserPlus" />
+                    Skapa konto
+                </Link>
+            </BarItem>
+        </BarEnd>
+    </BarMenu>
+</Bar>
