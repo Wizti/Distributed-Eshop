@@ -3,6 +3,7 @@
 
 using Blazored.LocalStorage;
 using System.Net.Http.Headers;
+using System.Net.Http.Json;
 
 namespace BlazorClient.Services.Base
 {
@@ -32,6 +33,20 @@ namespace BlazorClient.Services.Base
             // await GetBearerToken();
             // adda bearertoken här om de behövs.
             return await _httpClient.GetAsync(uri);
+        }
+
+        public async Task<HttpResponseMessage> PostAsync<T>(string uri, T content)
+        {
+            // await GetBearerToken();
+            // adda bearertoken här om de behövs.
+            return await _httpClient.PostAsJsonAsync(uri, content);
+        }
+
+        public async Task<HttpResponseMessage> PutAsync<T>(string uri, T content)
+        {
+            // await GetBearerToken();
+            // adda bearertoken här om de behövs.
+            return await _httpClient.PutAsJsonAsync(uri, content);
         }
     }
 }
