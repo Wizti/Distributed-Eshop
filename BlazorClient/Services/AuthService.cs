@@ -54,5 +54,32 @@ namespace BlazorClient.Services
         {
             await _apiAuthStateProvider.LoggedOut();
         }
+
+        public async Task<bool> Register(RegisterVM registerVM)
+        {
+            var dto = new RegisterDto
+            {
+                Email = registerVM.Email,
+                FirstName = registerVM.FirstName,
+                LastName = registerVM.LastName,
+                Password = registerVM.Password,
+                Street = registerVM.Street,
+                PostalCode = registerVM.PostalCode,
+                City = registerVM.City,
+                PhoneNumber = registerVM.PhoneNumber
+            };
+
+            try
+            {
+                var response = await _client.PostAsync("api/auth/register", dto);
+                if (!response.IsSuccessStatusCode) return false;
+
+                return true;
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("An error occurred when registering.", ex);
+            }
+        }
     }
 }
