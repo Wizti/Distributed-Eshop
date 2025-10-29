@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Components.Authorization;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+using System.Threading.Tasks;
 
 namespace BlazorClient.Providers
 {
@@ -49,10 +50,20 @@ namespace BlazorClient.Providers
 
         public async Task LoggedOut()
         {
-            await _localStorage.RemoveItemAsync("authToken");
+            await ClearLocalStorage();
             var user = new ClaimsPrincipal(new ClaimsIdentity());
             var authState = Task.FromResult(new AuthenticationState(user));
             NotifyAuthenticationStateChanged(authState);
+        }
+
+        public async Task<string?> GetUserIdFromJwt()
+        {
+            var savedToken = await _localStorage.GetItemAsync<string>("authToken");
+            if (savedToken == null) return null;
+
+            var tokenContent = _jwtSecurityTokenHandler.ReadJwtToken(savedToken);
+            var userId = tokenContent.Subject;
+            return userId;
         }
 
         private async Task<List<Claim>> GetClaims()
@@ -63,5 +74,12 @@ namespace BlazorClient.Providers
             claims.Add(new Claim(ClaimTypes.Name, tokenContent.Subject));
             return claims;
         }
+
+        private async Task ClearLocalStorage()
+        {
+            await _localStorage.RemoveItemAsync("authToken");
+            await _localStorage.RemoveItemAsync("userId");
+        }
+
     }
 }
