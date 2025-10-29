@@ -1,13 +1,26 @@
 ﻿@inject IOrderService orderService;
+@inject IAuthService authService;
+@inject NavigationManager navigationManager;
 @page "/placeorder";
 
 <h3>PlaceOrder</h3>
 
+<Button Color="Color.Primary" Size="Size.Large" Clicked="@(() => Redirect("/login"))">Gå tillbaka</Button>
+
 @code {
-    public CreateOrderVM orderVM { get; set; } = new CreateOrderVM
+    public string UserId { get; set; } = string.Empty;
+
+
+
+    protected async override Task OnInitializedAsync()
     {
-        UserId = "XXXX-YYYY",
-        OrderRows = new List<CreateOrderRowVM>
+
+        UserId = await authService.GetUserIdFromLocalStorage();
+
+        var orderVM = new CreateOrderVM
+        {
+            UserId = UserId,
+            OrderRows = new List<CreateOrderRowVM>
         {
             new CreateOrderRowVM
             {
@@ -20,15 +33,17 @@
                 Amount = 4
             }
         }
-    };
-
-    protected async override Task OnInitializedAsync()
-    {
-        await HandleSubmitOrder();
+        };
+        await HandleSubmitOrder(orderVM);
     }
 
-    public async Task HandleSubmitOrder()
+    public async Task HandleSubmitOrder(CreateOrderVM orderVM)
     {
         await orderService.CreateOrder(orderVM);
+    }
+
+    public void Redirect(string path)
+    {
+        navigationManager.NavigateTo(path);
     }
 }

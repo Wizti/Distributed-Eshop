@@ -1,5 +1,6 @@
 ﻿@page "/login";
 @inject IAuthService _authService;
+@inject NavigationManager navigationManager;
 
 
 <h3 class="text-center">Login</h3>
@@ -25,6 +26,8 @@
     </Form>
 </Div>
 
+<Button Color="Color.Primary" Size="Size.Large" Clicked="@(() => Redirect("/placeorder"))">Skapa order</Button>
+
 
 
 @code {
@@ -43,5 +46,10 @@
         {
             ValidationMessage = ex.Message;
         }
+    }
+
+    public void Redirect(string path)
+    {
+        navigationManager.NavigateTo(path);
     }
 }

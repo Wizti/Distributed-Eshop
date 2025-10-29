@@ -5,6 +5,7 @@ using BlazorClient.Services.Base;
 using Blazored.LocalStorage;
 using Microsoft.AspNetCore.Components.Authorization;
 using System.Net.Http.Json;
+using System.Reflection.Metadata.Ecma335;
 
 namespace BlazorClient.Services
 {
@@ -37,10 +38,14 @@ namespace BlazorClient.Services
                 {
                     return false;
                 }
-                var content = await response.Content.ReadAsStringAsync();
 
+                var content = await response.Content.ReadAsStringAsync();
                 await _localStorageService.SetItemAsync("authToken", content);
+
                 await _apiAuthStateProvider.LoggedIn();
+
+                var userId = await _apiAuthStateProvider.GetUserIdFromJwt();
+                await _localStorageService.SetItemAsync("userId", userId);
 
                 return true;
             }
@@ -80,6 +85,15 @@ namespace BlazorClient.Services
             {
                 throw new Exception("An error occurred when registering.", ex);
             }
+        }
+
+        public async Task<string> GetUserIdFromLocalStorage()
+        {
+
+            var userId = await _localStorageService.GetItemAsync<string>("userId");
+            if (userId == null)
+                throw new Exception("UserId could not be found.");
+            return userId;
         }
     }
 }

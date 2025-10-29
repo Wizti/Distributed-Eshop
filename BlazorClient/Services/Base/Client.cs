@@ -11,17 +11,20 @@ namespace BlazorClient.Services.Base
     {
         private readonly HttpClient _httpClient;
         private readonly ILocalStorageService _localStorageService;
+        private readonly SessionTracker _sessionTracker;
 
-        public Client(HttpClient httpClient, ILocalStorageService localStorage)
+        public Client(HttpClient httpClient, ILocalStorageService localStorage, SessionTracker sessionTracker)
         {
             _httpClient = httpClient;
             _localStorageService = localStorage;
+            _sessionTracker = sessionTracker;
         }
 
         protected async Task GetBearerToken()
         {
             var token = await _localStorageService.GetItemAsync<string>("authToken");
-            var sessionId = Guid.NewGuid().ToString();
+            var sessionId = _sessionTracker.GetSessionId() ?? "NoSession";
+            var userId = await _localStorageService.GetItemAsStringAsync("userId") ?? "Anonymous";
 
             if (!string.IsNullOrEmpty(token))
             {
@@ -30,7 +33,7 @@ namespace BlazorClient.Services.Base
             _httpClient.DefaultRequestHeaders.Remove("X-Session-ID");
             _httpClient.DefaultRequestHeaders.Add("X-Session-ID", sessionId);
             _httpClient.DefaultRequestHeaders.Remove("X-User-ID");
-            _httpClient.DefaultRequestHeaders.Add("X-User-ID", "XXXX-XXXX");
+            _httpClient.DefaultRequestHeaders.Add("X-User-ID", userId);
         }
 
         public async Task<HttpResponseMessage> GetAsync(string uri)

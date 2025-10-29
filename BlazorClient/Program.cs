@@ -30,6 +30,7 @@ namespace BlazorClient
             builder.Services.AddScoped<IProductService, ProductService>();
             builder.Services.AddScoped<ApiAuthStateProvider>();
             builder.Services.AddScoped<AuthenticationStateProvider>(provider => provider.GetRequiredService<ApiAuthStateProvider>());
+            builder.Services.AddSingleton<SessionTracker>();
 
             builder.Services.AddAuthorizationCore();
             builder.Services.AddBlazoredLocalStorage();
