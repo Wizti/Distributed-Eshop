@@ -13,12 +13,14 @@ namespace ProductService.Services
         private readonly IProductRepository _productRepository;
         private readonly ICategoryRepository _categoryRepository;
         private readonly IProductApiClient _client;
+        private readonly ILogger<ProductAppService> _logger;
 
-        public ProductAppService(IProductRepository productRepository, ICategoryRepository categoryRepository, IProductApiClient client)
+        public ProductAppService(IProductRepository productRepository, ICategoryRepository categoryRepository, IProductApiClient client, ILogger<ProductAppService> logger)
         {
             _productRepository = productRepository;
             _categoryRepository = categoryRepository;
             _client = client;
+            _logger = logger;
         }
 
         public async Task<ProductDto> CreateProductAsync(CreateProductDto dto)
@@ -39,6 +41,7 @@ namespace ProductService.Services
                 Amount = dto.Amount
             };
 
+            _logger.LogInformation($"CREATING STOCK IN STOCKSERVICE... -> ArtNr: {stockDto.ArtNumber} Amount: {stockDto.Amount}");
             await _client.CreateStockForNewProduct(stockDto);
             return productDto;
         }
