@@ -3,7 +3,13 @@ using Microsoft.EntityFrameworkCore;
 using ProductService.Data;
 using ProductService.Services;
 using ProductService.Services.HttpClients;
+using Serilog;
+using Serilog.Events;
+using Serilog.Filters;
 using SharedLib;
+using SharedLib.Middlewares;
+using SharedLib.Middlewares.Config;
+using SharedLib.Middlewares.Handlers;
 using System;
 
 namespace ProductService
@@ -16,9 +22,19 @@ namespace ProductService
 
             // Add services to the container.
 
+            Log.Logger = LogConfig.GetConfig("ProductService");
+
+            builder.Host.UseSerilog();
+
+            // Add services to the container.
+
+            builder.Services.AddHttpContextAccessor();
+            builder.Services.AddTransient<HeaderPropagationHandler>();
+
             builder.Services.AddControllers();
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
+            builder.Logging.AddSerilog();
 
             // DAL
             builder.Services.AddDbContext<ProductDbContext>(options => options.UseSqlServer(builder.Configuration.GetConnectionString("Default")));
@@ -30,7 +46,8 @@ namespace ProductService
             builder.Services.AddHttpClient<IProductApiClient, ProductApiClient>(client =>
             {
                 client.BaseAddress = new Uri("http://localhost:7000/");
-            });
+            })
+                .AddHttpMessageHandler<HeaderPropagationHandler>();
 
             var app = builder.Build();
 
@@ -47,6 +64,8 @@ namespace ProductService
                 app.UseSwagger();
                 app.UseSwaggerUI();
             }
+
+            app.UseMiddleware<RequestEnrichmentMiddleware>();
 
             app.UseHttpsRedirection();
 

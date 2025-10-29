@@ -34,7 +34,27 @@
             }
         }
         };
-        await HandleSubmitOrder(orderVM);
+        var orderVM2 = new CreateOrderVM
+        {
+            UserId = UserId,
+            OrderRows = new List<CreateOrderRowVM>
+        {
+            new CreateOrderRowVM
+            {
+                ArtNumber = "150508590-5C6D7A",
+                Amount = 2
+            },
+            new CreateOrderRowVM
+            {
+                ArtNumber = "150543494-DEFDB5",
+                Amount = 4
+            }
+        }
+        };
+
+        
+
+        await HandleSubmitOrder(orderVM2);
     }
 
     public async Task HandleSubmitOrder(CreateOrderVM orderVM)

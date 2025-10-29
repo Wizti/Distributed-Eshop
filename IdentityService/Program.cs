@@ -7,7 +7,13 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using Serilog;
+using Serilog.Events;
+using Serilog.Filters;
 using SharedLib;
+using SharedLib.Middlewares;
+using SharedLib.Middlewares.Config;
+using SharedLib.Middlewares.Handlers;
 using System.Security.Claims;
 using System.Text;
 
@@ -20,11 +26,18 @@ namespace IdentityService
             var builder = WebApplication.CreateBuilder(args);
 
             // Add services to the container.
+            Log.Logger = LogConfig.GetConfig("IdentityService");
+
+            builder.Host.UseSerilog();
+
+            builder.Services.AddHttpContextAccessor();
+            builder.Services.AddTransient<HeaderPropagationHandler>();
 
             builder.Services.AddControllers();
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
+            builder.Logging.AddSerilog();
 
             builder.Services.AddDbContext<UserDbContext>(options => options.UseSqlServer(builder.Configuration.GetConnectionString("Default")));
             builder.Services.AddScoped<IIdentityAppService, IdentityAppService>();
@@ -34,8 +47,9 @@ namespace IdentityService
             builder.Services.AddHttpClient<IIdentityApiClient, IdentityApiClient>(client =>
             {
                 client.BaseAddress = new Uri("http://localhost:7000");
-            });
-            builder.Logging.AddConsole();
+            })
+                .AddHttpMessageHandler<HeaderPropagationHandler>();
+            builder.Logging.AddSerilog();
 
             builder.Services.AddIdentity<User, IdentityRole>(options =>
             {
@@ -86,6 +100,8 @@ namespace IdentityService
                 app.UseSwagger();
                 app.UseSwaggerUI();
             }
+
+            app.UseMiddleware<RequestEnrichmentMiddleware>();
 
             app.UseHttpsRedirection();
 
