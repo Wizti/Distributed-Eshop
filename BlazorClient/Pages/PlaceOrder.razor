@@ -1,0 +1,34 @@
+﻿@inject IOrderService orderService;
+@page "/placeorder";
+
+<h3>PlaceOrder</h3>
+
+@code {
+    public CreateOrderVM orderVM { get; set; } = new CreateOrderVM
+    {
+        UserId = "XXXX-YYYY",
+        OrderRows = new List<CreateOrderRowVM>
+        {
+            new CreateOrderRowVM
+            {
+                ArtNumber = "100000002-Z9Y8X7",
+                Amount = 2
+            },
+            new CreateOrderRowVM
+            {
+                ArtNumber = "161253611-2E8A5E",
+                Amount = 4
+            }
+        }
+    };
+
+    protected async override Task OnInitializedAsync()
+    {
+        await HandleSubmitOrder();
+    }
+
+    public async Task HandleSubmitOrder()
+    {
+        await orderService.CreateOrder(orderVM);
+    }
+}

@@ -21,30 +21,35 @@ namespace BlazorClient.Services.Base
         protected async Task GetBearerToken()
         {
             var token = await _localStorageService.GetItemAsync<string>("authToken");
+            var sessionId = Guid.NewGuid().ToString();
 
             if (!string.IsNullOrEmpty(token))
             {
                 _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
             }
+            _httpClient.DefaultRequestHeaders.Remove("X-Session-ID");
+            _httpClient.DefaultRequestHeaders.Add("X-Session-ID", sessionId);
+            _httpClient.DefaultRequestHeaders.Remove("X-User-ID");
+            _httpClient.DefaultRequestHeaders.Add("X-User-ID", "XXXX-XXXX");
         }
 
         public async Task<HttpResponseMessage> GetAsync(string uri)
         {
-            // await GetBearerToken();
+            await GetBearerToken();
             // adda bearertoken här om de behövs.
             return await _httpClient.GetAsync(uri);
         }
 
         public async Task<HttpResponseMessage> PostAsync<T>(string uri, T content)
         {
-            // await GetBearerToken();
+            await GetBearerToken();
             // adda bearertoken här om de behövs.
             return await _httpClient.PostAsJsonAsync(uri, content);
         }
 
         public async Task<HttpResponseMessage> PutAsync<T>(string uri, T content)
         {
-            // await GetBearerToken();
+            await GetBearerToken();
             // adda bearertoken här om de behövs.
             return await _httpClient.PutAsJsonAsync(uri, content);
         }

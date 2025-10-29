@@ -95,8 +95,8 @@ namespace BlazorClient.Services
                 UserId = createOrderVM.UserId,
                 OrderRows = createOrderVM.OrderRows.Select(or => new CreateOrderRowDto
                 {
-                    ArticleNumber = or.ArtNumber,
-                    Quantity = or.Amount
+                    ArtNumber = or.ArtNumber,
+                    Amount = or.Amount
                 }).ToList()
             };
 

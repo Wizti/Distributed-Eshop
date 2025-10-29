@@ -30,8 +30,7 @@ namespace OrderService.Services
                 ArticleNumbers = dto.OrderRows.Select(or => or.ArtNumber).ToList()
             };
 
-            _logger.LogInformation("Fetching stockQuantity...");
-
+            _logger.LogInformation("FETCHING STOCK QUANTITY...");
             var totalStockDtos = await _client.GetStockQuantityForProducts(productListDto);
             if (totalStockDtos == null) return;
 
@@ -46,7 +45,7 @@ namespace OrderService.Services
                 }
             }
 
-            _logger.LogInformation("Fetching productPrices...");
+            _logger.LogInformation("FETCHING PRODUCT PRICES...");
             var productPriceDtos = await _client.GetPricesFromProductList(productListDto);
 
             List<OrderRow> orderRows = new List<OrderRow>();
@@ -68,9 +67,9 @@ namespace OrderService.Services
                 var userId = UserId.FromExisting(dto.UserId);
                 for (int i = 0; i < maxRetries; i++)
                 {
-                    var order = Order.Create(userId, orderRows, OrderNumber.CreateNew());
                     try
                     {
+                        var order = Order.Create(userId, orderRows, OrderNumber.CreateNew());
                         _logger.LogInformation("Attempting to save order in database... Attempt {AttemptNumber} for OrderNumber {OrderNumber}", i + 1, order.OrderNumber.Value);
                         await _repository.SaveOrder(order);
                     }
@@ -94,6 +93,7 @@ namespace OrderService.Services
                         .ToList()
                 };
 
+                _logger.LogInformation("UPDATING STOCK LEVELS...");
                 await _client.DecreaseStockQuantities(stockDtos);
 
                 var notificationDto = new NotificationDto
@@ -101,7 +101,8 @@ namespace OrderService.Services
                     UserId = dto.UserId,
                     Message = "Your order has been placed."
                 };
-                //await _client.SendOrderConfirmationToCustomer(notificationDto);
+                _logger.LogInformation("SENDING ORDER CONFIRMATION NOTIFICATION...");
+                await _client.SendOrderConfirmationToCustomer(notificationDto);
             }
             else
             {
@@ -110,7 +111,8 @@ namespace OrderService.Services
                     UserId = dto.UserId,
                     Message = "One or more products do not have enough articles in stock."
                 };
-                //await _client.SendOrderConfirmationToCustomer(notificationDto);
+                _logger.LogInformation("SENDING ORDER REJECTION NOTIFICATION...");
+                await _client.SendOrderConfirmationToCustomer(notificationDto);
             }
         }
 

@@ -50,7 +50,7 @@ namespace NotificationService.Services
             }
 
             var payload = dto.Data ?? new { Message = dto.Message };
-
+            Console.WriteLine($"Sending notification: {payload}");
             await user.SendAsync("ReceiveNotification", payload);
         }
     }

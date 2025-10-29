@@ -89,6 +89,10 @@ namespace OrderService.Controllers
             {
                 return StatusCode(StatusCodes.Status500InternalServerError, "Something went wrong when trying to place order.");
             }
+            catch (ArgumentException ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
+            }
             catch (Exception ex)
             {
                 return StatusCode(StatusCodes.Status500InternalServerError, $"An unexpected error has occurred: {ex.Message}.");

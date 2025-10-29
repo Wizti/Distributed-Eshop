@@ -30,7 +30,7 @@ namespace SharedLib
             var pattern = @"^ORD-[A-Za-z0-9]{3}-[A-Za-z0-9]{5}$";
             bool isValid = Regex.IsMatch(existingValue, pattern);
 
-            if (!isValid) throw new ArgumentException();
+            if (!isValid) throw new ArgumentException("Could not create order number from existing.");
 
             return new OrderNumber(existingValue);
         }
@@ -46,7 +46,7 @@ namespace SharedLib
             var body = new string(Enumerable.Range(0, 8)
                 .Select(_ => chars[random.Next(chars.Length)]).ToArray());
             var partOne = body[..3];
-            var partTwo = body[5..];
+            var partTwo = body[3..];
 
             return $"{partOne}-{partTwo}";
         }
