@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Http;
+using Serilog;
 using Serilog.Context;
 
 namespace SharedLib.Middlewares
@@ -9,6 +10,7 @@ namespace SharedLib.Middlewares
         public const string RequestId = "X-Request-ID";
         public const string SessionId = "X-Session-ID";
         public const string UserId = "X-User-ID";
+        public const string GatewayRequestId = "X-GateWayRequest-ID";
     }
     public class RequestEnrichmentMiddleware
     {
@@ -23,9 +25,15 @@ namespace SharedLib.Middlewares
         {
             var headers = context.Request.Headers;
 
+            var traceId = context.Request.HttpContext.TraceIdentifier;
+
+            var gatewayId = headers.TryGetValue(CorrelationHeaders.GatewayRequestId, out var gid)
+                ? gid.FirstOrDefault()
+                : "";
+
             var requestId = headers.TryGetValue(CorrelationHeaders.RequestId, out var rid)
-                ? rid.ToString()
-                : Guid.NewGuid().ToString();
+                ? rid.FirstOrDefault()
+                : traceId;            
 
             var sessionId = headers.TryGetValue(CorrelationHeaders.SessionId, out var sid)
                 ? sid.ToString()
@@ -38,14 +46,17 @@ namespace SharedLib.Middlewares
             context.Response.Headers[CorrelationHeaders.RequestId] = requestId;
             context.Response.Headers[CorrelationHeaders.SessionId] = sessionId;
             context.Response.Headers[CorrelationHeaders.UserId] = userId;
+            context.Response.Headers[CorrelationHeaders.GatewayRequestId] = gatewayId;
 
             context.Items[CorrelationHeaders.RequestId] = requestId;
             context.Items[CorrelationHeaders.SessionId] = sessionId;
             context.Items[CorrelationHeaders.UserId] = userId;
+            context.Items[CorrelationHeaders.GatewayRequestId] = gatewayId;
 
             using (LogContext.PushProperty("RequestId", requestId))
             using (LogContext.PushProperty("SessionId", sessionId))
             using (LogContext.PushProperty("UserId", userId))
+            using (LogContext.PushProperty("GatewayRequestId", gatewayId))
             {
                 await _next(context);
             }
