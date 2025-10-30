@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using OrderService.Models.Dtos;
 using OrderService.Services;
+using SharedLib;
+using SharedLib.Middlewares;
 
 namespace OrderService.Controllers
 {
@@ -18,12 +20,21 @@ namespace OrderService.Controllers
         }
 
         // GET: api/Order/{orderNumber}
+        [Authorize(Policy = AppRoles.Customer)]
         [HttpGet("{orderNumber}")]
         public async Task<IActionResult> GetOrderByOrderNumber(string orderNumber)
         {
             try
             {
                 var order = await _service.FindOrderByOrderNumber(orderNumber);
+                if (order == null)
+                    return NotFound();
+
+                var isAdmin = User.IsInRole(AppRoles.Admin);
+
+                var headerUserId = HttpContext.Items[CorrelationHeaders.UserId] as string;
+                if (!isAdmin && order.UserId != headerUserId)
+                    return Unauthorized();
 
                 if (order == null)
                 {
@@ -32,14 +43,14 @@ namespace OrderService.Controllers
 
                 return Ok(order);
             }
-            catch(ArgumentException ex)
+            catch (ArgumentException ex)
             {
                 return BadRequest(ex.Message);
             }
             catch (Exception)
             {
                 throw;
-            }            
+            }
         }
 
         // GET: api/Order
@@ -57,14 +68,18 @@ namespace OrderService.Controllers
             }
         }
 
+        [Authorize(Policy = AppRoles.Customer)]
         [HttpGet("customer/{userId}")]
         public async Task<IActionResult> GetOrdersByUserId(string userId)
         {
             try
             {
-                
+                var isAdmin = User.IsInRole(AppRoles.Admin);
+                var headerUserId = HttpContext.Items[CorrelationHeaders.UserId]!.ToString();
+                if (!isAdmin && userId != headerUserId)
+                    return Unauthorized();
+
                 var orders = await _service.GetOrdersByUserId(userId);
-                
                 return Ok(orders);
             }
             catch (ArgumentException e)
@@ -78,6 +93,7 @@ namespace OrderService.Controllers
         }
 
         // POST: api/Order
+        [Authorize(Policy = AppRoles.Customer)]
         [HttpPost]
         public async Task<IActionResult> CreateOrder([FromBody] CreateOrderDto dto)
         {
@@ -107,14 +123,14 @@ namespace OrderService.Controllers
             try
             {
                 var result = await _service.UpdateOrderStatus(orderNumber, status);
-                if(result == false)
+                if (result == false)
                 {
                     return BadRequest("Not a valid status");
                 }
 
                 return NoContent();
-            }            
-            catch(Exception e)
+            }
+            catch (Exception e)
             {
                 return BadRequest(e.Message);
             }

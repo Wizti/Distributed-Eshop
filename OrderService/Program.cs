@@ -7,6 +7,7 @@ using OrderService.Data;
 using OrderService.Services;
 using OrderService.Services.HttpClients;
 using Serilog;
+using SharedLib;
 using SharedLib.Middlewares;
 using SharedLib.Middlewares.Config;
 using SharedLib.Middlewares.Handlers;
@@ -66,7 +67,7 @@ namespace OrderService
                         ValidAudience = "client",
 
                         IssuerSigningKey = new SymmetricSecurityKey(
-                        Encoding.UTF8.GetBytes(builder.Configuration["JwtSettings:Key"]))
+                        Encoding.UTF8.GetBytes(builder.Configuration["JwtSettings:Key"]!))
                     };
                 });
 
@@ -74,11 +75,11 @@ namespace OrderService
             {
                 options.FallbackPolicy = new AuthorizationPolicyBuilder()
                     .RequireAuthenticatedUser()
-                    .RequireRole("Admin")
+                    .RequireRole(AppRoles.Admin)
                     .Build();
 
-                options.AddPolicy("CustomerOnly", p => p.RequireRole("Customer"));
-                options.AddPolicy("AdminOnly", p => p.RequireRole("Admin"));
+                options.AddPolicy(AppRoles.Customer, p => p.RequireRole(AppRoles.Customer));
+                options.AddPolicy(AppRoles.Admin, p => p.RequireRole(AppRoles.Admin));
             });
 
             var app = builder.Build();

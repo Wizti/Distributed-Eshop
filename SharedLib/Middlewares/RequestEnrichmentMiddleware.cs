@@ -40,7 +40,7 @@ namespace SharedLib.Middlewares
                 : "NoSession";
 
             var userId = headers.TryGetValue(CorrelationHeaders.UserId, out var uid)
-                ? uid.ToString()
+                ? uid.FirstOrDefault()
                 : context.User?.Identity?.Name ?? "Anonymous";
 
             context.Response.Headers[CorrelationHeaders.RequestId] = requestId;
