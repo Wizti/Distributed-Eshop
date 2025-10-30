@@ -1,6 +1,7 @@
 ﻿using BlazorClient.Models.DTOs;
 using BlazorClient.Models.VMs;
 using BlazorClient.Services.Base;
+using SharedLib;
 using System.Net.Http.Json;
 
 namespace BlazorClient.Services
@@ -115,6 +116,15 @@ namespace BlazorClient.Services
             if (!response.IsSuccessStatusCode)
             {
                 throw new Exception($"Could not update status for order with order number {orderNumber}.");
+            }
+        }
+
+        public async Task GetOrdersByCustomerId(string userId)
+        {
+            var response = await _client.GetAsync($"api/orders/customer/{userId}");
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new Exception($"Could not find orders for customer {userId}.");
             }
         }
     }

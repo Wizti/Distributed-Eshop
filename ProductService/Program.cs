@@ -1,16 +1,18 @@
 
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using ProductService.Data;
 using ProductService.Services;
 using ProductService.Services.HttpClients;
 using Serilog;
-using Serilog.Events;
-using Serilog.Filters;
 using SharedLib;
 using SharedLib.Middlewares;
 using SharedLib.Middlewares.Config;
 using SharedLib.Middlewares.Handlers;
-using System;
+using System.IdentityModel.Tokens.Jwt;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
 
 namespace ProductService
 {
@@ -49,6 +51,40 @@ namespace ProductService
             })
                 .AddHttpMessageHandler<HeaderPropagationHandler>();
 
+            JwtSecurityTokenHandler.DefaultInboundClaimTypeMap.Clear();
+            builder.Services
+                .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+                .AddJwtBearer(options =>
+                {
+                    options.RequireHttpsMetadata = false;
+
+                    options.TokenValidationParameters = new TokenValidationParameters
+                    {
+                        ValidateIssuer = true,
+                        ValidateAudience = true,
+                        ValidateLifetime = true,
+                        ValidateIssuerSigningKey = true,
+
+                        ValidIssuer = "IdentityService",
+                        ValidAudience = "client",
+
+                        IssuerSigningKey = new SymmetricSecurityKey(
+                        Encoding.UTF8.GetBytes(builder.Configuration["JwtSettings:Key"]!))
+                    };
+                });
+
+            builder.Services.AddAuthorization(options =>
+            {
+                options.FallbackPolicy = new AuthorizationPolicyBuilder()
+                    .RequireAuthenticatedUser()
+                    .RequireRole(AppRoles.Admin)
+                    .Build();
+
+                options.AddPolicy(AppRoles.Customer, p => p.RequireRole(AppRoles.Customer));
+                options.AddPolicy(AppRoles.Admin, p => p.RequireRole(AppRoles.Admin));
+            });
+
+
             var app = builder.Build();
 
 
@@ -68,7 +104,7 @@ namespace ProductService
             app.UseMiddleware<RequestEnrichmentMiddleware>();
 
             app.UseHttpsRedirection();
-
+            app.UseAuthentication();
             app.UseAuthorization();
 
 

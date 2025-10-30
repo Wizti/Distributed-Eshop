@@ -1,9 +1,11 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using ProductService.Data;
 using ProductService.Exceptions;
 using ProductService.Models.DTOs;
 using ProductService.Services;
+using SharedLib;
 
 namespace ProductService.Controllers
 {
@@ -18,6 +20,7 @@ namespace ProductService.Controllers
             _productAppService = productAppService;
         }
 
+        [AllowAnonymous]
         [HttpGet]
         public async Task<IActionResult> GetProducts()
         {
@@ -32,6 +35,7 @@ namespace ProductService.Controllers
             }
         }
 
+        [AllowAnonymous]
         [HttpGet("{articleNumber}")]
         public async Task<IActionResult> GetProductByArticleNumber(string articleNumber)
         {
@@ -53,6 +57,8 @@ namespace ProductService.Controllers
                 return StatusCode(StatusCodes.Status500InternalServerError, $"An unexpected error has occurred: {ex.Message}.");
             }
         }
+
+        [Authorize(Policy = AppRoles.Customer)]
         [HttpPost("pricesfororder")]
         public async Task<IActionResult> GetProductPricesForOrder([FromBody] ProductListDto dto)
         {

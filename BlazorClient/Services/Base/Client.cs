@@ -24,7 +24,7 @@ namespace BlazorClient.Services.Base
         {
             var token = await _localStorageService.GetItemAsync<string>("authToken");
             var sessionId = _sessionTracker.GetSessionId() ?? "NoSession";
-            var userId = await _localStorageService.GetItemAsStringAsync("userId") ?? "Anonymous";
+            var userId = await _localStorageService.GetItemAsync<string>("userId") ?? "Anonymous";
 
             if (!string.IsNullOrEmpty(token))
             {

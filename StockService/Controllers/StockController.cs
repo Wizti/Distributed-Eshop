@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using SharedLib;
 using StockService.Models.DomainModels;
@@ -143,7 +144,7 @@ namespace StockService.Controllers
                 throw;
             }
         }
-
+        [Authorize(Policy = AppRoles.Customer)]
         [HttpPut("decrease")]
         public async Task<IActionResult> DecreaseStocksFromOrder([FromBody] StockListDto dto)
         {

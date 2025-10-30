@@ -1,5 +1,6 @@
 ﻿@page "/login";
 @inject IAuthService _authService;
+@inject IOrderService _orderService;
 @inject NavigationManager navigationManager;
 
 
@@ -27,6 +28,7 @@
 </Div>
 
 <Button Color="Color.Primary" Size="Size.Large" Clicked="@(() => Redirect("/placeorder"))">Skapa order</Button>
+<Button Color="Color.Primary" Size="Size.Large" Clicked="@(() => GetOrdersByCustomerId("3ZJB-T20R"))">Hämta ordrar</Button>
 
 
 
@@ -52,4 +54,10 @@
     {
         navigationManager.NavigateTo(path);
     }
+
+    public async Task GetOrdersByCustomerId(string userId)
+    {
+        await _orderService.GetOrdersByCustomerId(userId);
+    }
+
 }

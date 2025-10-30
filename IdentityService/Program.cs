@@ -4,6 +4,7 @@ using IdentityService.Models.EntityModels;
 using IdentityService.Services;
 using IdentityService.Services.HttpClients;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -71,6 +72,7 @@ namespace IdentityService
             })
                 .AddJwtBearer(options =>
                 {
+                    options.RequireHttpsMetadata = false;
                     options.TokenValidationParameters = new TokenValidationParameters
                     {
                         ValidateIssuer = true,
@@ -84,6 +86,17 @@ namespace IdentityService
                         RoleClaimType = ClaimTypes.Role
                     };
                 });
+
+            builder.Services.AddAuthorization(options =>
+            {
+                options.FallbackPolicy = new AuthorizationPolicyBuilder()
+                    .RequireAuthenticatedUser()
+                    .RequireRole(AppRoles.Admin)
+                    .Build();
+
+                options.AddPolicy(AppRoles.Customer, p => p.RequireRole(AppRoles.Customer));
+                options.AddPolicy(AppRoles.Admin, p => p.RequireRole(AppRoles.Admin));
+            });
 
 
             var app = builder.Build();

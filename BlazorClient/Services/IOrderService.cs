@@ -8,5 +8,6 @@ namespace BlazorClient.Services
         Task<OrderVM> GetOrderByOrderNumber(string orderNumber);
         Task UpdateOrderStatus(string orderNumber, string newStatus);
         Task CreateOrder(CreateOrderVM createOrderVM);
+        Task GetOrdersByCustomerId(string userId);
     }
 }
