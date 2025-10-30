@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using OrderService.Models.Dtos;
 using OrderService.Services;
@@ -61,6 +62,7 @@ namespace OrderService.Controllers
         {
             try
             {
+                
                 var orders = await _service.GetOrdersByUserId(userId);
                 
                 return Ok(orders);

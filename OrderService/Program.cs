@@ -1,15 +1,17 @@
-
+﻿
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using OrderService.Data;
 using OrderService.Services;
 using OrderService.Services.HttpClients;
 using Serilog;
-using Serilog.Events;
-using Serilog.Filters;
-using Serilog.Formatting.Json;
 using SharedLib.Middlewares;
 using SharedLib.Middlewares.Config;
 using SharedLib.Middlewares.Handlers;
+using System.IdentityModel.Tokens.Jwt;
+using System.Text;
 
 namespace OrderService
 {
@@ -28,7 +30,7 @@ namespace OrderService
             builder.Services.AddHttpContextAccessor();
             builder.Services.AddTransient<HeaderPropagationHandler>();
 
-            builder.Services.AddControllers();          
+            builder.Services.AddControllers();
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
 
@@ -46,6 +48,39 @@ namespace OrderService
 
             builder.Services.AddScoped<IOrderAppService, OrderAppService>();
 
+            JwtSecurityTokenHandler.DefaultInboundClaimTypeMap.Clear();
+            builder.Services
+                .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+                .AddJwtBearer(options =>
+                {
+                    options.RequireHttpsMetadata = false;
+
+                    options.TokenValidationParameters = new TokenValidationParameters
+                    {
+                        ValidateIssuer = true,
+                        ValidateAudience = true,
+                        ValidateLifetime = true,
+                        ValidateIssuerSigningKey = true,
+
+                        ValidIssuer = "IdentityService",
+                        ValidAudience = "client",
+
+                        IssuerSigningKey = new SymmetricSecurityKey(
+                        Encoding.UTF8.GetBytes(builder.Configuration["JwtSettings:Key"]))
+                    };
+                });
+
+            builder.Services.AddAuthorization(options =>
+            {
+                options.FallbackPolicy = new AuthorizationPolicyBuilder()
+                    .RequireAuthenticatedUser()
+                    .RequireRole("Admin")
+                    .Build();
+
+                options.AddPolicy("CustomerOnly", p => p.RequireRole("Customer"));
+                options.AddPolicy("AdminOnly", p => p.RequireRole("Admin"));
+            });
+
             var app = builder.Build();
 
             // Configure the HTTP request pipeline.
@@ -58,7 +93,7 @@ namespace OrderService
             app.UseMiddleware<RequestEnrichmentMiddleware>();
 
             app.UseHttpsRedirection();
-
+            app.UseAuthentication();
             app.UseAuthorization();
 
 

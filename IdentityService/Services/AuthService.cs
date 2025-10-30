@@ -66,10 +66,7 @@ namespace IdentityService.Services
             var roles = await _userManager.GetRolesAsync(user);
 
             var claimRoles = roles.Select(role => new Claim("roles", role)).ToList();
-            foreach (var role in claimRoles)
-            {
-                Console.WriteLine(role.Value);
-            }
+         
             var claims = new List<Claim>
             {
                 new Claim(JwtRegisteredClaimNames.Sub, user.UserDomainId),
