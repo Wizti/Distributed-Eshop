@@ -29,11 +29,11 @@ namespace SharedLib.Middlewares.Config
                 (
                     path,
                     rollingInterval: RollingInterval.Day,
-                    outputTemplate: "{Timestamp:yyyy-MM-dd HH:mm:ss} [{Level:u3}] (Req:{RequestId} Sess:{SessionId} User:{UserId}) {Message:lj}{NewLine}{Exception}"
+                    outputTemplate: "{Timestamp:yyyy-MM-dd HH:mm:ss} [{Level:u3}] (GatewayReq:{GatewayRequestId} ServiceReq:{RequestId} Sess:{SessionId} User:{UserId}) {Message:lj}{NewLine}{Exception}"
                 )
                 .WriteTo.Console
                 (
-                    outputTemplate: "{Timestamp:yyyy-MM-dd HH:mm:ss} [{Level:u3}] (Req:{RequestId} Sess:{SessionId} User:{UserId}) {Message:lj}{NewLine}{Exception}"
+                    outputTemplate: "{Timestamp:yyyy-MM-dd HH:mm:ss} [{Level:u3}] (GatewayReq:{GatewayRequestId} ServiceReq:{RequestId} Sess:{SessionId} User:{UserId}) {Message:lj}{NewLine}{Exception}"
                 )
                 .CreateLogger();
             return logger;

@@ -2,6 +2,10 @@
 using NotificationService.Hubs;
 using NotificationService.Services;
 using NotificationService.Services.HttpClients;
+using Serilog;
+using SharedLib.Middlewares;
+using SharedLib.Middlewares.Config;
+using SharedLib.Middlewares.Handlers;
 
 namespace NotificationService
 {
@@ -12,6 +16,12 @@ namespace NotificationService
             var builder = WebApplication.CreateBuilder(args);
 
             // Add services to the container.
+            Log.Logger = LogConfig.GetConfig("NotificationService");
+
+            builder.Host.UseSerilog();
+
+            builder.Services.AddHttpContextAccessor();
+            builder.Services.AddTransient<HeaderPropagationHandler>();
 
             builder.Services.AddControllers();
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
@@ -19,10 +29,13 @@ namespace NotificationService
             builder.Services.AddSwaggerGen();
 
             builder.Services.AddScoped<INotificationAppService, NotificationAppService>();
+
+            builder.Logging.AddSerilog();
             builder.Services.AddHttpClient<INotificationApiClient, NotificationApiClient>(client =>
             {
                 client.BaseAddress = new Uri("http://localhost:7000/");
-            });
+            })
+                .AddHttpMessageHandler<HeaderPropagationHandler>();
 
             builder.Services.AddSignalR();
 
@@ -34,6 +47,8 @@ namespace NotificationService
                 app.UseSwagger();
                 app.UseSwaggerUI();
             }
+
+            app.UseMiddleware<RequestEnrichmentMiddleware>();
 
             app.UseHttpsRedirection();
 

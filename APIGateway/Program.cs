@@ -1,4 +1,11 @@
 
+using Serilog;
+using SharedLib.Middlewares;
+using SharedLib.Middlewares.Config;
+using SharedLib.Middlewares.Handlers;
+using Yarp.ReverseProxy.Transforms;
+
+
 namespace APIGateway
 {
     public class Program
@@ -8,6 +15,13 @@ namespace APIGateway
             var builder = WebApplication.CreateBuilder(args);
 
             // Add services to the container.
+            Log.Logger = LogConfig.GetConfig("GateWayAPI");
+
+            builder.Host.UseSerilog();
+
+            builder.Services.AddHttpContextAccessor();
+            builder.Services.AddTransient<HeaderPropagationHandler>();
+
             builder.Services.AddReverseProxy()
                 .LoadFromConfig(builder.Configuration.GetSection("ReverseProxy"));
 
@@ -29,6 +43,8 @@ namespace APIGateway
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
 
+            builder.Logging.AddSerilog();
+
             var app = builder.Build();
 
             // Configure the HTTP request pipeline.
@@ -37,6 +53,16 @@ namespace APIGateway
                 app.UseSwagger();
                 app.UseSwaggerUI();
             }
+            app.Use(async (context, next) => 
+            {
+                if(!context.Request.Headers.ContainsKey("X-GateWayRequest-ID"))
+                {
+                    context.Request.Headers["X-GateWayRequest-ID"] = context.TraceIdentifier;
+                }
+
+                await next();
+            });
+            app.UseMiddleware<RequestEnrichmentMiddleware>();
 
             app.UseHttpsRedirection();
             app.UseCors("AllowBlazorClient");

@@ -22,10 +22,11 @@ namespace SharedLib.Middlewares.Handlers
             {
                 CorrelationHeaders.RequestId,
                 CorrelationHeaders.SessionId,
-                CorrelationHeaders.UserId })
-            {
+                CorrelationHeaders.UserId,
+                CorrelationHeaders.GatewayRequestId})                
+            {                
                 if (context.Request.Headers.TryGetValue(header, out var value))
-                {
+                {                    
                     request.Headers.TryAddWithoutValidation(header, value.ToString());
                 }
             }
