@@ -21,6 +21,15 @@ namespace IdentityService.Services
             _logger = logger;
         }
 
+        public async Task<CustomerDto> GetCustomerById(string customerId)
+        {
+            var userId = UserId.FromExisting(customerId);
+            var customer = await _customerRepository.GetByCustomerIdAsync(userId);
+            if (customer == null)
+                throw new NotFoundException($"Customer with ID: {customerId} not found.");
+            return customer.ToDto();
+        }
+
         public async Task<string?> LoginAsync(LoginDto dto)
         {
             var credentials = Credentials.Create(dto.Email, dto.Password);

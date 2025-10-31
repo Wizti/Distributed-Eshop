@@ -71,9 +71,8 @@ namespace IdentityService.Controllers
             try
             {
                 var isAdmin = User.IsInRole(AppRoles.Admin);
-                var headerUserId = HttpContext.Items[CorrelationHeaders.UserId]!.ToString();
-                Console.WriteLine($"CustomerId: {customerId}, HeaderUserId: {headerUserId}");
-                if (!isAdmin && customerId != headerUserId)
+                var tokenUserId = User.FindFirst("sub")?.ToString();
+                if (!isAdmin && customerId != tokenUserId)
                     return Unauthorized();
 
                 await _identityAppService.UpdateAccountAsync(customerId, dto);
@@ -93,10 +92,34 @@ namespace IdentityService.Controllers
             }
         }
 
-        [HttpGet("me")]
-        public async Task<IActionResult> GetCustomerById()
+        [Authorize (Policy = AppRoles.Customer)]
+        [HttpGet("{customerid}")]
+        public async Task<IActionResult> GetCustomerById(string userId)
         {
-            return Ok();
+            try
+            {
+                var tokenUserId = User.FindFirst("sub")?.ToString();
+                if (tokenUserId != userId)
+                    return Unauthorized();
+
+                var user = await _identityAppService.GetCustomerById(userId);
+                return Ok(user);
+            }
+            catch (NotFoundException ex)
+            {
+                return NotFound(ex.Message);
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(ex.Message);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, ex.Message);
+            }
+            
+
+            
         }
     }
 }

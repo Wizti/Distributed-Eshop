@@ -87,6 +87,11 @@ namespace BlazorClient.Services
             }
         }
 
+        //public async Task<CustomerVM> GetCustomerById(string userId)
+        //{
+
+        //}
+
         public async Task<string> GetUserIdFromLocalStorage()
         {
 
