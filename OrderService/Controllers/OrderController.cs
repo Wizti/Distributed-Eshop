@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using OrderService.Models.DomainModels;
 using OrderService.Models.Dtos;
 using OrderService.Services;
 using SharedLib;
@@ -31,9 +32,8 @@ namespace OrderService.Controllers
                     return NotFound();
 
                 var isAdmin = User.IsInRole(AppRoles.Admin);
-
-                var headerUserId = HttpContext.Items[CorrelationHeaders.UserId] as string;
-                if (!isAdmin && order.UserId != headerUserId)
+                var tokenUserId = User.FindFirst("sub")?.ToString();
+                if (!isAdmin && order.UserId != tokenUserId)
                     return Unauthorized();
 
                 if (order == null)
@@ -75,8 +75,8 @@ namespace OrderService.Controllers
             try
             {
                 var isAdmin = User.IsInRole(AppRoles.Admin);
-                var headerUserId = HttpContext.Items[CorrelationHeaders.UserId]!.ToString();
-                if (!isAdmin && userId != headerUserId)
+                var tokenUserId = User.FindFirst("sub")?.ToString();
+                if (!isAdmin && userId != tokenUserId)
                     return Unauthorized();
 
                 var orders = await _service.GetOrdersByUserId(userId);
@@ -100,7 +100,6 @@ namespace OrderService.Controllers
             try
             {
                 await _service.CreateOrder(dto);
-                //return CreatedAtAction(nameof(GetOrderByOrderNumber), new { orderNumber = createdOrder.OrderNumber }, createdOrder);
                 return NoContent();
             }
             catch (DbUpdateException ex)

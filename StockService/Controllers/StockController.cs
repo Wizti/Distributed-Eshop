@@ -127,6 +127,7 @@ namespace StockService.Controllers
         {
             try
             {
+                // UNDONE: Fortsätt här.
                 await _stockService.CreateStockAsync(dto);
 
                 return NoContent();
@@ -150,11 +151,13 @@ namespace StockService.Controllers
         {
             try
             {
+                // TODO: Machine JWT
                 await _stockService.DecreaseStockFromOrderAsync(dto);
                 return NoContent();
             }
             catch (Exception ex)
             {
+                // TODO: Bättre loggning.
                 return StatusCode(StatusCodes.Status500InternalServerError, $"An unexpected error has occurred: {ex.Message}.");
             }
         }

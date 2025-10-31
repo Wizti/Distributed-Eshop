@@ -7,5 +7,6 @@ namespace IdentityService.Services
         Task<string?> LoginAsync(LoginDto dto);
         Task RegisterCustomerAsync(RegisterDto dto);
         Task UpdateAccountAsync(string customerId, UpdateCustomerDto dto);
+        Task<CustomerDto> GetCustomerById(string customerId);
     }
 }
